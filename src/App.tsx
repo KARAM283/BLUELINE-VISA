@@ -57,10 +57,30 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [showAppLauncher, setShowAppLauncher] = useState(true)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('blue-line-theme') === 'dark')
+  const [appIcons, setAppIcons] = useState<Record<string, string>>({})
 
   useEffect(() => {
     localStorage.setItem('blue-line-theme', darkMode ? 'dark' : 'light')
   }, [darkMode])
+  useEffect(() => {
+    if (!session || !supabase) { setAppIcons({}); return }
+    let active = true
+    void supabase.from('app_launcher_settings').select('icons').eq('id', true).maybeSingle().then(({ data }) => {
+      if (active && data?.icons && typeof data.icons === 'object') setAppIcons(data.icons as Record<string, string>)
+    })
+    return () => { active = false }
+  }, [session?.user.id])
+
+  async function saveAppIcon(appId: string, dataUrl: string | null) {
+    if (role !== 'admin' || !supabase) throw new Error('غير مصرح بتعديل أيقونات التطبيقات')
+    const next = { ...appIcons }
+    if (dataUrl) next[appId] = dataUrl
+    else delete next[appId]
+    const { error } = await supabase.from('app_launcher_settings').upsert({ id: true, icons: next, updated_at: new Date().toISOString() })
+    if (error) throw error
+    setAppIcons(next)
+  }
+
   const themeToggle = <button className="theme-toggle" type="button" onClick={() => setDarkMode(value => !value)} aria-label={darkMode ? (isEnglish ? 'Switch to light mode' : 'التحويل إلى الوضع النهاري') : (isEnglish ? 'Switch to dark mode' : 'التحويل إلى الوضع الليلي')} title={darkMode ? (isEnglish ? 'Light mode' : 'الوضع النهاري') : (isEnglish ? 'Dark mode' : 'الوضع الليلي')}>{darkMode ? <Sun size={17}/> : <Moon size={17}/>}</button>
 
   useEffect(() => {
@@ -233,7 +253,7 @@ export default function App() {
           <div className="app-topbar-divider"/>
           <nav className="app-quick-nav" aria-label={isEnglish ? 'Application navigation' : 'التنقل بين التطبيقات'}>
             {appItems.map(item => <button key={item.view} type="button" className={`app-quick-link${!showAppLauncher && view === item.view ? ' active' : ''}`} onClick={() => { setView(item.view); setShowAppLauncher(false) }} title={item.label}>
-              {item.icon}<span>{item.label}</span>
+              {appIcons[item.view] ? <img className="app-quick-custom-icon" src={appIcons[item.view]} alt=""/> : item.icon}<span>{item.label}</span>
             </button>)}
           </nav>
         </div>
@@ -247,7 +267,7 @@ export default function App() {
         <div className="app-launcher-section-title"><div><h2>{isEnglish ? 'All applications' : 'جميع التطبيقات'}</h2><p>{isEnglish ? 'Select an app to open its workspace' : 'اختر أحد التطبيقات لفتح مساحة العمل الخاصة به'}</p></div><span>{appItems.length} {isEnglish ? 'APPS' : 'تطبيقات'}</span></div>
         <div className="app-launcher-grid">
           {appItems.map((item,index) => <button key={item.view} type="button" className={`app-launcher-card app-launcher-tone-${index % 6}`} onClick={() => { setView(item.view); setShowAppLauncher(false) }}>
-            <span className="app-launcher-icon">{item.icon}</span><span className="app-launcher-card-copy"><b>{item.label}</b><small>{item.description}</small></span>{'count' in item && <span className="app-launcher-count">{item.count}</span>}<span className="app-launcher-open"><ArrowUpRight size={17}/></span>
+            <span className="app-launcher-icon">{appIcons[item.view] ? <img src={appIcons[item.view]} alt=""/> : item.icon}</span><span className="app-launcher-card-copy"><b>{item.label}</b></span>
           </button>)}
         </div>
         <footer className="app-launcher-footer"><Brand/><span>BLUE LINE TRAVEL · INTERNAL WORKSPACE</span></footer>
@@ -255,7 +275,7 @@ export default function App() {
       {error && <div className="error-banner"><CircleAlert size={17}/>{error}</div>}
       {loading ? <div className="loading-card">جارٍ تحميل بيانات النظام...</div> : <>
         {view==='overview' && <section className="metrics-grid"><Metric icon={<BriefcaseBusiness/>} label="إجمالي المعاملات" value={cases.length} note="كل الملفات المسجلة" tone="blue"/><Metric icon={<Activity/>} label="قيد الإجراء" value={openCases.length} note="معاملات مفتوحة حالياً" tone="violet"/><Metric icon={<CalendarClock/>} label="متجاوزة الموعد" value={overdue} note="تحتاج إلى متابعة" tone="orange"/><Metric icon={<CheckCircle2/>} label="مكتملة" value={cases.filter(c=>c.status==='completed').length} note="تم إنهاء إجراءاتها" tone="green"/></section>}
-        {view==='pipedrive' ? <PipedriveWorkspace isEnglish={isEnglish}/> : view==='employees' ? <EmployeesPanel currentUserId={session.user.id}/> : view==='settings' ? <SettingsPanel/> : view==='documents' ? <DocumentsWorkspace cases={cases} userId={session.user.id}/> : view==='travel-operations' ? <TravelOperationsWorkspace isEnglish={isEnglish}/> : view==='overview' ? <section className="content-grid"><div className="panel"><div className="panel-head"><div><h2>آخر المعاملات</h2><p>أحدث الملفات التي تم إنشاؤها</p></div><button className="text-btn" onClick={()=>setView('cases')}>عرض الكل <ArrowLeft size={15}/></button></div><CaseTable rows={cases.slice(0,6)}/></div><div className="panel stages-panel"><div className="panel-head"><div><h2>{isEnglish ? 'Cases distribution' : 'توزيع المعاملات'}</h2><p>{isEnglish ? 'Number of cases in each pipeline' : 'عدد الملفات داخل كل Pipeline'}</p></div><BriefcaseBusiness size={19}/></div>{pipelines.length ? pipelines.map((pipeline,i)=><div className="pipeline-summary-row" key={pipeline.id}><span className="pipeline-summary-dot" style={{background:pipelineColors[i % pipelineColors.length]}}/><span>{pipeline.name}</span><b>{cases.filter(c=>c.pipeline_id===pipeline.id).length}</b></div>) : <div className="pipeline-summary-note">أضف Pipeline حتى تظهر هنا.</div>}</div></section> : <PipelineBoard pipelines={pipelines} rows={filteredCases} query={query} onQueryChange={setQuery} canManage={role==='manager'||role==='admin'} canCreate={role==='visa_creator'||role==='manager'||role==='admin'} canMove={role!=='visa_creator'} onCreate={createPipeline} onMove={moveCaseToPipeline} onDelete={deletePipeline} onOpen={setSelectedCase} onAddCase={()=>setShowNew(true)}/>}
+        {view==='pipedrive' ? <PipedriveWorkspace isEnglish={isEnglish}/> : view==='employees' ? <EmployeesPanel currentUserId={session.user.id}/> : view==='settings' ? <SettingsPanel canManageIcons={role==='admin'} iconOverrides={appIcons} onSaveAppIcon={saveAppIcon}/> : view==='documents' ? <DocumentsWorkspace cases={cases} userId={session.user.id}/> : view==='travel-operations' ? <TravelOperationsWorkspace isEnglish={isEnglish}/> : view==='overview' ? <section className="content-grid"><div className="panel"><div className="panel-head"><div><h2>آخر المعاملات</h2><p>أحدث الملفات التي تم إنشاؤها</p></div><button className="text-btn" onClick={()=>setView('cases')}>عرض الكل <ArrowLeft size={15}/></button></div><CaseTable rows={cases.slice(0,6)}/></div><div className="panel stages-panel"><div className="panel-head"><div><h2>{isEnglish ? 'Cases distribution' : 'توزيع المعاملات'}</h2><p>{isEnglish ? 'Number of cases in each pipeline' : 'عدد الملفات داخل كل Pipeline'}</p></div><BriefcaseBusiness size={19}/></div>{pipelines.length ? pipelines.map((pipeline,i)=><div className="pipeline-summary-row" key={pipeline.id}><span className="pipeline-summary-dot" style={{background:pipelineColors[i % pipelineColors.length]}}/><span>{pipeline.name}</span><b>{cases.filter(c=>c.pipeline_id===pipeline.id).length}</b></div>) : <div className="pipeline-summary-note">أضف Pipeline حتى تظهر هنا.</div>}</div></section> : <PipelineBoard pipelines={pipelines} rows={filteredCases} query={query} onQueryChange={setQuery} canManage={role==='manager'||role==='admin'} canCreate={role==='visa_creator'||role==='manager'||role==='admin'} canMove={role!=='visa_creator'} onCreate={createPipeline} onMove={moveCaseToPipeline} onDelete={deletePipeline} onOpen={setSelectedCase} onAddCase={()=>setShowNew(true)}/>}
       </>}
       <footer className="page-footer"><span>Blue Line Travel</span><span>نظام متابعة معاملات التأشيرات · إصدار أولي</span></footer></div>}
     </main>
