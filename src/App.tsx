@@ -988,15 +988,24 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
   </div>
   <div className="empty-state" style={{marginTop:34,padding:32}}><div className="metric-icon tone-blue">{selected.icon}</div><b>{selected.title}</b><span>تم فتح مساحة التطبيق. الواجهة الأساسية جاهزة، ويمكن إضافة وظائفه وربطه ببيانات النظام بالخطوة التالية.</span></div>
  </section>
- return <section className="panel" style={{minHeight:360,padding:32}}>
-  <div className="panel-head" style={{alignItems:'flex-start'}}>
-   <div><span className="eyebrow">BLUE LINE TRAVEL / OPERATIONS</span><h2 style={{fontSize:28,marginTop:10}}>Travel Operations</h2><p style={{marginTop:8}}>اختر التطبيق الذي تريد العمل عليه.</p></div>
-   <div className="metric-icon tone-blue"><Plane size={22}/></div>
+ return <section className="travel-operations-launcher app-launcher-page">
+  <header className="app-launcher-heading travel-operations-heading">
+   <div><span className="eyebrow">BLUE LINE / TRAVEL OPERATIONS</span><h1>{isEnglish?'Travel Operations':'عمليات السفر'}</h1><p>{isEnglish?'Choose an application to continue.':'اختر التطبيق الذي تريد العمل عليه.'}</p></div>
+  </header>
+  <div className="app-launcher-section-title">
+   <div><h2>{isEnglish?'All applications':'جميع التطبيقات'}</h2><p>{isEnglish?'Select an app to open its workspace':'اختر تطبيقاً لفتح مساحة العمل الخاصة به'}</p></div>
+   <span>2 APPS</span>
   </div>
-  <div className="travel-app-grid app-launcher-grid" style={{marginTop:30}}>
+  <div className="travel-app-grid app-launcher-grid travel-operations-apps">
    {apps.map(app=><button key={app.id} type="button" onClick={()=>setActiveApp(app.id)} className="app-launcher-card travel-app-card">
     <span className="app-launcher-icon">{app.icon}</span><span className="app-launcher-card-copy"><b>{app.title}</b></span>
    </button>)}
   </div>
+  <div className="travel-operations-brand-lockup" aria-label="Discover — Blue Line — The Beyond">
+   <span className="app-launcher-wordmark app-launcher-wordmark-left">DISCOVER</span>
+   <img src="/blue-line-mark.svg" alt="Blue Line"/>
+   <span className="app-launcher-wordmark app-launcher-wordmark-right">THE BEYOND</span>
+  </div>
+  <footer className="app-launcher-footer travel-operations-footer"><img className="brand-logo" src="/blue-line-mark.svg" alt="Blue Line"/><span>BLUE LINE TRAVEL · INTERNAL WORKSPACE</span></footer>
  </section>
 }
