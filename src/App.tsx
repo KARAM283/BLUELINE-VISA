@@ -971,12 +971,12 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
      </form></div>,document.body)}
     </>}
    </>}
-  </div> : <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:18,marginTop:30}}>
-   <button type="button" className="panel" onClick={()=>setCustomerSection('companies')} style={{textAlign:'start',padding:26,cursor:'pointer',minHeight:170,display:'flex',flexDirection:'column',alignItems:'flex-start',gap:14}}>
-    <div className="metric-icon tone-blue"><Building2 size={27}/></div><b style={{fontSize:20}}>الشركات</b><span style={{color:'var(--muted)',fontSize:13}}>إدارة الشركات والمؤسسات.</span><span className="text-btn" style={{marginTop:'auto'}}>فتح القسم <ArrowLeft size={14}/></span>
+  </div> : <div className="travel-subapp-grid app-launcher-grid" style={{marginTop:30}}>
+   <button type="button" className="app-launcher-card" onClick={()=>setCustomerSection('companies')}>
+    <span className="app-launcher-icon"><Building2 size={38}/></span><span className="app-launcher-card-copy"><b>الشركات</b></span>
    </button>
-   <button type="button" className="panel" onClick={()=>setCustomerSection('individuals')} style={{textAlign:'start',padding:26,cursor:'pointer',minHeight:170,display:'flex',flexDirection:'column',alignItems:'flex-start',gap:14}}>
-    <div className="metric-icon tone-blue"><Users size={27}/></div><b style={{fontSize:20}}>العملاء خارج الشركات</b><span style={{color:'var(--muted)',fontSize:13}}>إدارة العملاء الأفراد بشكل مستقل.</span><span className="text-btn" style={{marginTop:'auto'}}>فتح القسم <ArrowLeft size={14}/></span>
+   <button type="button" className="app-launcher-card" onClick={()=>setCustomerSection('individuals')}>
+    <span className="app-launcher-icon"><Users size={38}/></span><span className="app-launcher-card-copy"><b>العملاء خارج الشركات</b></span>
    </button>
   </div>}
  </section>
@@ -993,9 +993,9 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
    <div><span className="eyebrow">BLUE LINE TRAVEL / OPERATIONS</span><h2 style={{fontSize:28,marginTop:10}}>Travel Operations</h2><p style={{marginTop:8}}>اختر التطبيق الذي تريد العمل عليه.</p></div>
    <div className="metric-icon tone-blue"><Plane size={22}/></div>
   </div>
-  <div className="travel-app-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:18,marginTop:30}}>
-   {apps.map(app=><button key={app.id} type="button" onClick={()=>setActiveApp(app.id)} className="panel travel-app-card" style={{textAlign:'start',padding:24,cursor:'pointer',minHeight:190,display:'flex',flexDirection:'column',alignItems:'flex-start',gap:14}}>
-    <div className="metric-icon tone-blue">{app.icon}</div><b style={{fontSize:18}}>{app.title}</b><span style={{color:'var(--muted)',lineHeight:1.7,fontSize:13}}>{app.description}</span><span className="text-btn" style={{marginTop:'auto'}}>Open app <ArrowLeft size={14}/></span>
+  <div className="travel-app-grid app-launcher-grid" style={{marginTop:30}}>
+   {apps.map(app=><button key={app.id} type="button" onClick={()=>setActiveApp(app.id)} className="app-launcher-card travel-app-card">
+    <span className="app-launcher-icon">{app.icon}</span><span className="app-launcher-card-copy"><b>{app.title}</b></span>
    </button>)}
   </div>
  </section>
