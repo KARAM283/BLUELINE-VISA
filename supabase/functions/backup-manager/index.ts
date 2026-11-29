@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const TABLES=["profiles","user_roles","visa_cases","visa_pipelines","visa_types","countries","case_documents","case_finances","case_notes","case_number_counters","appointments","companies","company_employees","company_employee_attachments","individual_customers","individual_customer_attachments","flight_pipelines","flight_tickets","document_requirements","document_types","payments","tasks","notifications","activity_logs","message_queue","message_templates","gemini_settings","pipedrive_settings","pipedrive_people","pipedrive_organizations","app_icon_settings","app_launcher_settings"];
+const TABLES=["profiles","user_roles","countries","visa_types","visa_pipelines","visa_cases","case_number_counters","case_documents","case_finances","case_notes","appointments","companies","company_employees","company_employee_attachments","individual_customers","individual_customer_attachments","flight_pipelines","flight_tickets","document_requirements","document_types","payments","tasks","notifications","activity_logs","message_queue","message_templates","gemini_settings","pipedrive_settings","pipedrive_people","pipedrive_organizations","app_icon_settings","app_launcher_settings"];
 const BUCKETS=["visa-case-documents","employee-passports","flight-tickets","company-logos"];
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
 function toBase64(bytes:Uint8Array){let s="";for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)}
@@ -48,7 +48,7 @@ Deno.serve(async(req)=>{
   if(body.action==="restore"){
    const a=body.archive;if(!a||a.format!=="BLUELINE_VISA_BACKUP"||a.version!==1||!a.tables||!a.files)return reply({error:"Invalid backup archive"},400);
    const restored:Record<string,number>={};
-   for(const name of [...TABLES].reverse()){const rows=a.tables[name];if(!Array.isArray(rows)||!rows.length){restored[name]=0;continue}
+   for(const name of TABLES){const rows=a.tables[name];if(!Array.isArray(rows)||!rows.length){restored[name]=0;continue}
     const {error}=await db.from(name).upsert(rows);if(error)throw new Error("Restore "+name+": "+error.message);restored[name]=rows.length;
    }
    let count=0;
