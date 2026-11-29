@@ -429,6 +429,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
  const [companySaving,setCompanySaving]=useState(false)
  const [companyError,setCompanyError]=useState('')
  const [companyNotice,setCompanyNotice]=useState('')
+ const [pipedriveNotice,setPipedriveNotice]=useState('')
  const [employees,setEmployees]=useState<EmployeeDisplay[]>([])
  const [employeesLoading,setEmployeesLoading]=useState(false)
  const [employeeFormOpen,setEmployeeFormOpen]=useState(false)
@@ -549,6 +550,17 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
     const logoUpdate=await client.from('companies').update({logo_path:uploadedPath}).eq('id',companyId)
     if(logoUpdate.error)throw logoUpdate.error
     if(editingCompany?.logo_path)await client.storage.from('company-logos').remove([editingCompany.logo_path])
+   }
+   if(!editingCompany&&companyId){
+    try{
+     const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createOrganization',name:companyName.trim(),phone:companyNumber.trim(),address:companyLocation.trim()}})
+     if(pushError)throw pushError
+     if(pushData?.error)throw new Error(pushData.error)
+     setPipedriveNotice(isEnglish?'Company was also created in Pipedrive.':'تمت إضافة الشركة أيضاً إلى Pipedrive.')
+    }catch(pushErr){
+     const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
+     setPipedriveNotice(isEnglish?'Saved in Blue Line, but Pipedrive sync failed: '+detail:'تم الحفظ في Blue Line لكن تعذرت الإضافة إلى Pipedrive: '+detail)
+    }
    }
    setShowCompanyForm(false);setEditingCompany(null);setCompanyLogo(null)
    setCompanyNotice(editingCompany?'تم تحديث بيانات الشركة.':'تمت إضافة الشركة بنجاح.')
@@ -699,6 +711,17 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
    if(passportPath&&editingIndividualCustomer?.passport_path)void client.storage.from('employee-passports').remove([editingIndividualCustomer.passport_path])
    if(photoPath&&editingIndividualCustomer?.profile_photo_path)void client.storage.from('employee-passports').remove([editingIndividualCustomer.profile_photo_path])
    const [p,ph]=await Promise.all([passportPath?client.storage.from('employee-passports').createSignedUrl(passportPath,3600):Promise.resolve({data:null}),photoPath?client.storage.from('employee-passports').createSignedUrl(photoPath,3600):Promise.resolve({data:null})])
+   if(!editingIndividualCustomer){
+    try{
+     const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createPerson',name:payload.full_name,phone:payload.phone,email:null}})
+     if(pushError)throw pushError
+     if(pushData?.error)throw new Error(pushData.error)
+     setPipedriveNotice(isEnglish?'Customer was also created in Pipedrive.':'تمت إضافة العميل أيضاً إلى Pipedrive.')
+    }catch(pushErr){
+     const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
+     setPipedriveNotice(isEnglish?'Saved in Blue Line, but Pipedrive sync failed: '+detail:'تم الحفظ في Blue Line لكن تعذرت الإضافة إلى Pipedrive: '+detail)
+    }
+   }
    const saved:IndividualCustomerDisplay={...(editingIndividualCustomer??{} as IndividualCustomerDisplay),id,...payload,passport_path:passportPath??editingIndividualCustomer?.passport_path??null,profile_photo_path:photoPath??editingIndividualCustomer?.profile_photo_path??null,source_employee_id:editingIndividualCustomer?.source_employee_id??null,created_at:editingIndividualCustomer?.created_at??new Date().toISOString(),passport_url:p.data?.signedUrl??editingIndividualCustomer?.passport_url??null,profile_photo_url:ph.data?.signedUrl??(employeeProfilePhotoPreview||editingIndividualCustomer?.profile_photo_url||null)}
    setIndividualCustomers(current=>[...current.filter(x=>x.id!==id),saved].sort((a,b)=>a.full_name.localeCompare(b.full_name)))
    if(selectedIndividualCustomer?.id===id)setSelectedIndividualCustomer(saved)
@@ -815,7 +838,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
       <input className="company-search-input" aria-label="بحث عن شركة" value={companySearch} onChange={e=>setCompanySearch(e.target.value)} placeholder="ابحث باسم الشركة أو رقمها أو موقعها..."/>
       {companySearch&&<button type="button" className="company-search-clear" onClick={()=>setCompanySearch('')} aria-label="مسح البحث"><X size={16}/></button>}
      </div>
-     {companyNotice&&<div className="success-line" style={{marginTop:14}}>{companyNotice}</div>}
+     {companyNotice&&<div className="success-line" style={{marginTop:14}}>{companyNotice}</div>}{pipedriveNotice&&<div className="success-line" style={{marginTop:14}}>{pipedriveNotice}</div>}
      {companyError&&<div className="error-line" style={{marginTop:14}}>{companyError}</div>}
      {companiesLoading?<div className="loading-card" style={{marginTop:20}}>جارٍ تحميل الشركات...</div>:
       filteredCompanies.length?<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(250px,1fr))',gap:18,marginTop:22}}>
@@ -842,6 +865,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
     </> : <>
      <div className="panel-head" style={{marginTop:24,alignItems:'center',gap:14,flexWrap:'wrap'}}><div><h3 style={{fontSize:24}}>{isEnglish?'Individual customers':'العملاء خارج الشركات'}</h3><p style={{color:'var(--muted)',marginTop:6}}>{isEnglish?'Standalone customer profiles and family groups.':'ملفات العملاء المستقلين وإدارة أفراد العائلة.'}</p></div><button type="button" className="primary-btn" onClick={()=>startIndividualCustomerForm(null)}><Plus size={17}/>{isEnglish?'Add customer':'إضافة عميل'}</button></div>
      {employeeError&&<div className="error-line" style={{marginTop:14}}>{employeeError}</div>}
+     {pipedriveNotice&&<div className="success-line" style={{marginTop:14}}>{pipedriveNotice}</div>}
      {selectedIndividualCustomer ? <div className="individual-customer-detail" style={{marginTop:20}}>
       <button type="button" className="secondary-btn" onClick={()=>setSelectedIndividualCustomer(null)}><ArrowLeft size={15}/>{isEnglish?'Back to all customers':'العودة إلى قائمة العملاء'}</button>
       <div className="individual-customer-hero"><div className="individual-customer-identity"><div className="individual-customer-hero-photo">{selectedIndividualCustomer.profile_photo_url?<img src={selectedIndividualCustomer.profile_photo_url} alt={selectedIndividualCustomer.full_name}/>:<Users size={42}/>}</div><div className="individual-customer-hero-info"><span className="eyebrow">{isEnglish?'CUSTOMER PROFILE':'ملف العميل'}</span><h2>{selectedIndividualCustomer.full_name}</h2><div className="individual-customer-contact"><span><MessageCircle size={14}/>{selectedIndividualCustomer.phone||'—'}</span><span><Globe2 size={14}/>{selectedIndividualCustomer.nationality||'—'}</span></div>{selectedIndividualCustomer.parent_customer_id&&<small className="individual-customer-family-tag">{isEnglish?'Family member of ':'فرد من عائلة '}{individualCustomers.find(x=>x.id===selectedIndividualCustomer.parent_customer_id)?.full_name||''}</small>}</div></div><div className="individual-customer-hero-actions"><button type="button" className="secondary-btn" onClick={()=>startIndividualCustomerForm(selectedIndividualCustomer)}><Settings2 size={15}/>{isEnglish?'Edit profile':'تعديل الملف'}</button><button type="button" className="primary-btn" onClick={()=>startIndividualCustomerForm(null,selectedIndividualCustomer.id)}><Plus size={15}/>{isEnglish?'Add family member':'إضافة فرد عائلة'}</button></div></div>
