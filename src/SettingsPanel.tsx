@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { CSSProperties } from 'react'
-import { Bot, RefreshCw, ShieldCheck, Zap, Link2, Unplug, Download, Upload, Archive, History, RotateCcw } from 'lucide-react'
+import { Bot, RefreshCw, ShieldCheck, Zap, Link2, Unplug, Download, Upload, Archive, History } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Country = { id: string; name: string; iso2: string | null }
