@@ -754,6 +754,17 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
     const update=await client.from('individual_customers').update({passport_path:passportPath,profile_photo_path:photoPath}).eq('id',customer.id);if(update.error)throw update.error
     const {data:employeeFiles}=await client.from('company_employee_attachments').select('*').eq('employee_id',employee.id)
     if(employeeFiles?.length){const cloned=await Promise.all(employeeFiles.map(async f=>{const path=await copyFile(f.file_path,'attachments');return {customer_id:customer!.id,file_name:f.file_name,file_path:path!,mime_type:f.mime_type,file_size:f.file_size}}));const saved=await client.from('individual_customer_attachments').insert(cloned);if(saved.error)throw saved.error}
+    try{
+     const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createPerson',name:employee.full_name,phone:employee.phone,email:null}})
+     if(pushError)throw pushError
+     if(pushData?.error)throw new Error(pushData.error)
+     setPipedriveNoticeError(false)
+     setPipedriveNotice(pushData?.skipped?(isEnglish?'Customer profile created. Connect Pipedrive to enable automatic sync.':'تم إنشاء ملف العميل. اربط Pipedrive لتفعيل الإضافة التلقائية.'):(isEnglish?'Customer profile was also created in Pipedrive.':'تمت إضافة ملف العميل أيضاً إلى Pipedrive.'))
+    }catch(pushErr){
+     const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
+     setPipedriveNoticeError(true)
+     setPipedriveNotice(isEnglish?'Customer profile created, but Pipedrive sync failed: '+detail:'تم إنشاء ملف العميل لكن تعذرت الإضافة إلى Pipedrive: '+detail)
+    }
    }
    const refreshed=await client.from('individual_customers').select('*').eq('id',customer.id).single();if(refreshed.error)throw refreshed.error
    const row=refreshed.data as IndividualCustomer
