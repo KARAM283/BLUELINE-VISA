@@ -1503,3 +1503,28 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 @media(max-width:420px){
   .app-current-identity strong{max-width:65px}
 }
+
+/* Centered Blue Line mark in the launcher’s lower open space */
+.app-launcher-watermark{
+  flex:1 0 190px;
+  min-height:190px;
+  display:grid;
+  place-items:center;
+  padding:24px 0 12px;
+  pointer-events:none;
+}
+.app-launcher-watermark img{
+  display:block;
+  width:clamp(150px,18vw,220px);
+  height:auto;
+  opacity:.92;
+  filter:drop-shadow(0 0 10px #3478bd55) drop-shadow(0 0 25px #3478bd22);
+}
+.app-shell.dark-mode .app-launcher-watermark img{
+  opacity:.82;
+  filter:drop-shadow(0 0 12px #398fff88) drop-shadow(0 0 30px #398fff44);
+}
+@media(max-width:760px){
+  .app-launcher-watermark{flex-basis:130px;min-height:130px}
+  .app-launcher-watermark img{width:145px}
+}
