@@ -1065,3 +1065,242 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .auth-page.dark-mode .auth-aside{background:linear-gradient(145deg,#172438,#0b1220)!important}
 .auth-page.dark-mode .theme-toggle{background:#1b2a3e!important;border-color:#34475f!important;color:#f2c879!important}
 .theme-toggle{flex:none;width:38px;height:38px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#334155;display:grid;place-items:center;cursor:pointer}
+
+
+/* Complete dark theme coverage for every workspace and portal */
+.app-shell.dark-mode{
+  --surface:#151f2e;
+  --panel:#151f2e;
+  --text:#e5edf7;
+  --muted:#9aabc0;
+  --border:#2b3a50;
+  --input-bg:#101b2a;
+  --primary:#8fb4df;
+  --ink:#e5edf7;
+  --clay:#151f2e;
+  --clay-ink:#e5edf7;
+  --clay-muted:#9aabc0;
+  --edge:#2b3a50;
+  background:#0b1220!important;
+  color:#e5edf7!important;
+}
+
+/* Company and employee directories */
+.app-shell.dark-mode .employee-section-card,
+.app-shell.dark-mode .employee-directory-card,
+.app-shell.dark-mode .company-directory-card,
+.app-shell.dark-mode .individual-customer-card,
+.app-shell.dark-mode .individual-customer-detail,
+.app-shell.dark-mode .employee-photo-editor,
+.app-shell.dark-mode .employee-attachments-section,
+.app-shell.dark-mode .employee-attachment-item,
+.app-shell.dark-mode .individual-customer-info-grid>div,
+.app-shell.dark-mode .individual-customer-family,
+.app-shell.dark-mode .individual-family-section,
+.app-shell.dark-mode .individual-family-section .panel,
+.app-shell.dark-mode .company-search-wrap,
+.app-shell.dark-mode .company-search-input,
+.app-shell.dark-mode .employee-profile-modal,
+.app-shell.dark-mode .individual-customer-modal,
+.app-shell.dark-mode .case-preview-column,
+.app-shell.dark-mode .case-attachment-picker,
+.app-shell.dark-mode .case-attachment-item,
+.app-shell.dark-mode .case-details-grid>div,
+.app-shell.dark-mode .case-create-modal,
+.app-shell.dark-mode .case-details-modal,
+.app-shell.dark-mode .case-preview-file,
+.app-shell.dark-mode .employee-passport-preview,
+.app-shell.dark-mode .employee-passport-preview-large,
+.app-shell.dark-mode .employee-attachments-empty,
+.app-shell.dark-mode .employee-document-empty{
+  background:#151f2e!important;
+  border-color:#2b3a50!important;
+  color:#dce6f2!important;
+  box-shadow:0 5px 18px #0003!important;
+}
+.app-shell.dark-mode .company-directory-logo,
+.app-shell.dark-mode .employee-section-icon,
+.app-shell.dark-mode .employee-section-count,
+.app-shell.dark-mode .employee-avatar,
+.app-shell.dark-mode .individual-customer-card-photo,
+.app-shell.dark-mode .individual-customer-hero-photo,
+.app-shell.dark-mode .employee-photo-editor-preview,
+.app-shell.dark-mode .case-preview-empty,
+.app-shell.dark-mode .case-preview-file .file-preview-thumb{
+  background:#1b2c42!important;
+  border-color:#34475f!important;
+  color:#b8cce2!important;
+}
+.app-shell.dark-mode .employee-directory-name,
+.app-shell.dark-mode .company-directory-name,
+.app-shell.dark-mode .individual-customer-card-info b,
+.app-shell.dark-mode .individual-customer-hero-info h2,
+.app-shell.dark-mode .individual-customer-section-heading h3,
+.app-shell.dark-mode .individual-customer-info-grid b,
+.app-shell.dark-mode .employee-document-heading b,
+.app-shell.dark-mode .employee-attachments-heading b,
+.app-shell.dark-mode .employee-attachment-info b,
+.app-shell.dark-mode .case-preview-heading b,
+.app-shell.dark-mode .case-details-grid b,
+.app-shell.dark-mode .case-attachments-head b,
+.app-shell.dark-mode .employee-profile-fields h2,
+.app-shell.dark-mode .employee-profile-fields h3{
+  color:#edf3fb!important;
+}
+.app-shell.dark-mode .employee-directory-role,
+.app-shell.dark-mode .employee-directory-meta,
+.app-shell.dark-mode .company-directory-meta,
+.app-shell.dark-mode .individual-customer-card-info span,
+.app-shell.dark-mode .individual-customer-card-info small,
+.app-shell.dark-mode .individual-customer-hero-info p,
+.app-shell.dark-mode .individual-customer-hero-info small,
+.app-shell.dark-mode .individual-customer-info-grid span,
+.app-shell.dark-mode .employee-document-heading span,
+.app-shell.dark-mode .employee-attachments-heading span,
+.app-shell.dark-mode .employee-attachment-info small,
+.app-shell.dark-mode .case-preview-heading small,
+.app-shell.dark-mode .case-preview-heading>span,
+.app-shell.dark-mode .case-details-grid small,
+.app-shell.dark-mode .case-attachments-head small,
+.app-shell.dark-mode .case-attachment-item small{
+  color:#9aabc0!important;
+}
+.app-shell.dark-mode .case-preview-column{
+  background:#111d2d!important;
+  box-shadow:inset 3px 3px 7px #080e18,inset -3px -3px 7px #ffffff08!important;
+}
+.app-shell.dark-mode .case-preview-file{
+  background:#1b2c42!important;
+  box-shadow:inset 2px 2px 5px #080e18,inset -2px -2px 5px #ffffff08!important;
+}
+.app-shell.dark-mode .employee-passport-preview iframe,
+.app-shell.dark-mode .file-preview-loading{
+  background:#101b2a!important;
+}
+.app-shell.dark-mode .case-attachments-section,
+.app-shell.dark-mode .individual-customer-hero,
+.app-shell.dark-mode .individual-family-section{
+  border-color:#2b3a50!important;
+}
+
+/* Flight desk, document workspace, Pipedrive and other inline-styled panels */
+.app-shell.dark-mode .flightdesk-column,
+.app-shell.dark-mode .flightdesk-detail-grid>div,
+.app-shell.dark-mode .flightdesk-segment,
+.app-shell.dark-mode .flightdesk-ticket,
+.app-shell.dark-mode .flightdesk-modal,
+.app-shell.dark-mode .document-case-summary,
+.app-shell.dark-mode .requirement-card,
+.app-shell.dark-mode .uploaded-document,
+.app-shell.dark-mode .flightdesk-brand-switch button,
+.app-shell.dark-mode .flightdesk-search{
+  background:#151f2e!important;
+  border-color:#2b3a50!important;
+  color:#dce6f2!important;
+}
+.app-shell.dark-mode .flightdesk-heading h2,
+.app-shell.dark-mode .flightdesk-column-head b,
+.app-shell.dark-mode .flightdesk-detail-grid b,
+.app-shell.dark-mode .flightdesk-detail-section>b,
+.app-shell.dark-mode .flightdesk-segment b,
+.app-shell.dark-mode .requirement-info b,
+.app-shell.dark-mode .uploaded-document b{
+  color:#edf3fb!important;
+}
+.app-shell.dark-mode .flightdesk-column-head,
+.app-shell.dark-mode .flightdesk-ticket-foot,
+.app-shell.dark-mode .uploaded-document,
+.app-shell.dark-mode .flightdesk-detail-section{
+  border-color:#2b3a50!important;
+}
+.app-shell.dark-mode .flightdesk-route,
+.app-shell.dark-mode .flightdesk-dropzone,
+.app-shell.dark-mode .flightdesk-brand-switch button.active{
+  background:#1b2c42!important;
+  border-color:#3b506b!important;
+  color:#d3dfed!important;
+}
+.app-shell.dark-mode .flightdesk-heading p,
+.app-shell.dark-mode .flightdesk-column-head small,
+.app-shell.dark-mode .flightdesk-detail-grid small,
+.app-shell.dark-mode .flightdesk-detail-section p,
+.app-shell.dark-mode .flightdesk-segment small,
+.app-shell.dark-mode .uploaded-document small{
+  color:#9aabc0!important;
+}
+.app-shell.dark-mode .flightdesk-notice{
+  background:#17372f!important;
+  color:#8ee0bd!important;
+}
+
+/* Ensure every form control stays dark, including controls in nested panels */
+.app-shell.dark-mode input,
+.app-shell.dark-mode select,
+.app-shell.dark-mode textarea,
+.app-shell.dark-mode .modal-card input,
+.app-shell.dark-mode .modal-card select,
+.app-shell.dark-mode .modal-card textarea{
+  background:#101b2a!important;
+  border-color:#34475f!important;
+  color:#e5edf7!important;
+  color-scheme:dark;
+}
+.app-shell.dark-mode input::placeholder,
+.app-shell.dark-mode textarea::placeholder{
+  color:#8496ad!important;
+}
+.app-shell.dark-mode .primary-btn{
+  background:#294768!important;
+  color:#f5f8fc!important;
+}
+.app-shell.dark-mode .secondary-btn,
+.app-shell.dark-mode .icon-btn,
+.app-shell.dark-mode .document-download,
+.app-shell.dark-mode .employee-attachment-open{
+  background:#1b2a3e!important;
+  border-color:#34475f!important;
+  color:#dce6f2!important;
+}
+.app-shell.dark-mode .employee-directory-actions button,
+.app-shell.dark-mode .company-directory-actions button,
+.app-shell.dark-mode .individual-customer-card-actions button{
+  color:#dce6f2;
+}
+
+/* Modals rendered through portals or appended directly to body */
+:root:has(.app-shell.dark-mode) .modal-backdrop{
+  background:rgba(2,7,17,.82)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(110%)!important;
+  backdrop-filter:blur(10px) saturate(110%)!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card{
+  background:rgba(21,31,46,.97)!important;
+  border:1px solid #34475f!important;
+  color:#e5edf7!important;
+  box-shadow:0 25px 80px #000b,inset 0 0 0 1px #ffffff08!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card>.modal-head{
+  border-color:#2b3a50!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card>.modal-head h2,
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card b{
+  color:#edf3fb!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card>.modal-head p,
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card label{
+  color:#aebed2!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card>.modal-head>button.icon-btn{
+  background:#1b2a3e!important;
+  border-color:#34475f!important;
+  color:#dce6f2!important;
+  box-shadow:0 4px 16px #0005!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card .modal-actions{
+  border-color:#2b3a50!important;
+}
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card .case-preview-column,
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card .employee-profile-layout,
+:root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card .individual-customer-detail{
+  color:#dce6f2!important;
+}
