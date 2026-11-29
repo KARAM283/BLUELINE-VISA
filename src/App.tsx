@@ -278,7 +278,7 @@ export default function App() {
             <span className="app-launcher-icon">{appIcons[item.view] ? <img src={appIcons[item.view]} alt=""/> : item.icon}</span><span className="app-launcher-card-copy"><b>{item.label}</b></span>
           </button>)}
         </div>
-        <div className="app-launcher-watermark" aria-hidden="true"><img src="/blue-line-mark.svg" alt=""/></div><footer className="app-launcher-footer"><Brand/><span>BLUE LINE TRAVEL · INTERNAL WORKSPACE</span></footer>
+        <div className="app-launcher-watermark" aria-label="Blue Line Travel — Discover the Beyond"><span className="app-launcher-wordmark app-launcher-wordmark-left">BLUELINE TRAVEL</span><img src="/blue-line-mark.svg" alt="Blue Line"/><span className="app-launcher-wordmark app-launcher-wordmark-right">DISCOVER THE BEYOND</span></div><footer className="app-launcher-footer"><Brand/><span>BLUE LINE TRAVEL · INTERNAL WORKSPACE</span></footer>
       </section> : <div className="page-content" key={view}>
       {error && <div className="error-banner"><CircleAlert size={17}/>{error}</div>}
       {loading ? <div className="loading-card">جارٍ تحميل بيانات النظام...</div> : <>
