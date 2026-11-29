@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Edit3, Plus, RefreshCw, Search, ShieldCheck, UserRound, UserX, Users, Phone, BriefcaseBusiness, Clock3, Circle, Camera, Save, X } from 'lucide-react'
+import { Activity, Edit3, Plus, RefreshCw, Search, ShieldCheck, UserRound, UserX, Users, Circle, Camera, Save, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { supabase } from './lib/supabase'
 import type { AppRole } from './types'
@@ -37,7 +37,7 @@ export default function EmployeesPanel({currentUserId}:{currentUserId:string}) {
   const filtered=useMemo(()=>users.filter(u=>[u.full_name,u.email,u.phone,u.department,...u.roles].join(' ').toLowerCase().includes(search.toLowerCase())),[users,search])
   async function create(e:FormEvent){e.preventDefault();setBusy(true);setError('');setNotice('');try{await invoke({action:'create',full_name:name,email,password,role});setName('');setEmail('');setPassword('');setRole('employee');setShowCreate(false);setNotice('تم إنشاء حساب الموظف بنجاح');await load()}catch(e){setError(e instanceof Error?e.message:'تعذر إنشاء الحساب')}finally{setBusy(false)}}
   function openEdit(user:EmployeeUser){setEditing(user);setError('');setNotice('')}
-  async function saveEdit(e:FormEvent){e.preventDefault();if(!editing)return;await update(editing,{full_name:editing.full_name,email:editing.email,...(editing._password?{password:editing._password}:{})});setEditing(null)}
+  async function saveEdit(e:FormEvent){e.preventDefault();if(!editing)return;await update(editing,{full_name:editing.full_name,email:editing.email,role:editing.roles[0]||'employee',...((editing as any)._password?{password:(editing as any)._password}:{})});setEditing(null)}
   async function update(user:EmployeeUser,patch:Record<string,unknown>){setBusy(true);setError('');setNotice('');try{await invoke({action:'update',user_id:user.id,...patch});setNotice('تم تحديث بيانات الحساب');await load()}catch(e){setError(e instanceof Error?e.message:'تعذر تحديث الحساب')}finally{setBusy(false)}}
   async function openProfile(user:EmployeeUser){setSelected(user);setActivities([]);if(!supabase)return;const {data,error}=await supabase.from('employee_activity').select('id,actor_id,responsible_id,entity_type,entity_id,operation,title,details,created_at').or(`actor_id.eq.${user.id},responsible_id.eq.${user.id}`).order('created_at',{ascending:false}).limit(100);if(error)setError(error.message);else setActivities((data??[]) as ActivityRow[])}
   const field:CSSProperties={width:'100%',minWidth:0,border:'1px solid #dce3ed',borderRadius:9,padding:'11px 12px',background:'var(--surface,#fbfcfe)',color:'var(--text,#24334a)',font:'inherit',fontSize:12}
@@ -70,7 +70,7 @@ export default function EmployeesPanel({currentUserId}:{currentUserId:string}) {
   </div>
 }
 
-function EmployeeDetail({user,activities,onClose}:{user:EmployeeUser;activities:ActivityRow[];onClose:()=>void;onRefresh:()=>void}){
+function EmployeeDetail({user,activities,onClose}:{user:EmployeeUser;activities:ActivityRow[];onClose:()=>void}){
  const [avatar,setAvatar]=useState('')
  useEffect(()=>{let live=true;const load=async()=>{if(!supabase||!user.avatar_path)return;const r=await supabase.storage.from('employee-avatars').createSignedUrl(user.avatar_path,3600);if(live)setAvatar(r.data?.signedUrl||'')};void load();return()=>{live=false}},[user.avatar_path])
  return createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section className="modal-card" style={{maxWidth:850,maxHeight:'90vh',overflowY:'auto'}}><div className="modal-head"><div><span className="eyebrow">EMPLOYEE PROFILE</span><h2>{user.full_name}</h2><p>{user.email}</p></div><button type="button" className="icon-btn" onClick={onClose}><X/></button></div>
