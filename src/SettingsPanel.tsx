@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { CSSProperties } from 'react'
-import { Bot, RefreshCw, ShieldCheck, Zap, Link2, Unplug } from 'lucide-react'
+import { Bot, RefreshCw, ShieldCheck, Zap, Link2, Unplug, Download, Upload, Archive, History, RotateCcw } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Country = { id: string; name: string; iso2: string | null }
@@ -54,7 +54,7 @@ export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIco
   return <div>
     <PipedriveSettings />
     <GeminiAISettings />
-    <LauncherIconSettings canManage={canManageIcons} icons={iconOverrides} onSave={onSaveAppIcon}/>
+    <BackupRestorePanel canManage={canManageIcons}/>\n    <LauncherIconSettings canManage={canManageIcons} icons={iconOverrides} onSave={onSaveAppIcon}/>
     {notice && <div style={{ ...card, color: '#21865e', background: '#effaf4', fontSize: 11 }}>{notice}</div>}
     {error && <div className="error-banner">{error}</div>}
     <section style={card}>
@@ -86,6 +86,94 @@ export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIco
   </div>
 }
 
+
+
+function BackupRestorePanel({canManage}:{canManage:boolean}) {
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
+  const [events,setEvents]=useState<any[]>([]);
+  const [archives,setArchives]=useState<any[]>([]);
+  const [restoreFile,setRestoreFile]=useState<File|null>(null);
+  const endpoint=(import.meta.env.VITE_SUPABASE_URL as string|undefined)||'';
+  const anon=(import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined)||'';
+  async function request(action:string,payload:Record<string,unknown>={},download=false){
+    if(!supabase)throw new Error('Supabase غير متصل');
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session?.access_token)throw new Error('انتهت الجلسة، سجل الدخول مجدداً');
+    const response=await fetch(endpoint+'/functions/v1/backup-manager',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':anon},
+      body:JSON.stringify({action,...payload})
+    });
+    if(!response.ok){let msg='فشلت العملية';try{msg=(await response.json()).error||msg}catch{}throw new Error(msg)}
+    if(download)return response.blob();
+    return response.json();
+  }
+  async function refresh(){
+    setBusy(true);setError('');
+    try{const data=await request('history');setEvents(data.events||[]);setArchives(data.archives||[])}
+    catch(e){setError(e instanceof Error?e.message:'تعذر تحميل سجل النسخ')}
+    finally{setBusy(false)}
+  }
+  useEffect(()=>{if(canManage)void refresh()},[canManage]);
+  async function makeBackup(){
+    setBusy(true);setError('');setMessage('');
+    try{
+      const blob=await request('snapshot',{},true) as Blob;
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='blue-line-visa-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+      setMessage('تم إنشاء النسخة الاحتياطية وتنزيلها، وحُفظت نسخة داخل مساحة النسخ الخاصة.');
+      await refresh();
+    }catch(e){setError(e instanceof Error?e.message:'تعذر إنشاء النسخة')}
+    finally{setBusy(false)}
+  }
+  async function restore(){
+    if(!restoreFile)return;
+    if(!window.confirm('سيتم دمج بيانات النسخة مع البيانات الحالية وتحديث السجلات المطابقة. لن يتم حذف السجلات غير الموجودة في النسخة. هل تريد المتابعة؟'))return;
+    setBusy(true);setError('');setMessage('');
+    try{
+      const archive=JSON.parse(await restoreFile.text());
+      const result=await request('restore',{archive});
+      setMessage('اكتملت الاستعادة الدمجية. السجلات: '+Object.values(result.restored||{}).reduce((a:any,b:any)=>a+b,0)+' · الملفات: '+result.files);
+      setRestoreFile(null);await refresh();
+    }catch(e){setError(e instanceof Error?e.message:'تعذرت استعادة النسخة')}
+    finally{setBusy(false)}
+  }
+  const card:CSSProperties={background:'var(--panel,#fff)',border:'1px solid var(--border,#e2e8f0)',borderRadius:14,padding:18,marginBottom:16,color:'var(--text,#1e2b40)'};
+  const btn:CSSProperties={border:0,borderRadius:9,padding:'10px 14px',background:'#172943',color:'#fff',fontSize:11,fontWeight:700,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:7};
+  if(!canManage)return <section style={card}><h2 style={{margin:0,fontSize:15}}>Backup & Restore</h2><p style={{fontSize:12,color:'var(--muted)'}}>هذه الخاصية متاحة لمدير النظام فقط.</p></section>;
+  return <section style={card}>
+    <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:14}}>
+      <div style={{width:42,height:42,borderRadius:12,background:'#eaf2ff',color:'#2677cf',display:'grid',placeItems:'center'}}><Archive size={22}/></div>
+      <div style={{flex:1}}><h2 style={{margin:0,fontSize:16}}>Backup & Restore</h2><p style={{margin:'4px 0 0',fontSize:11,color:'var(--muted)'}}>نسخ بيانات النظام والمرفقات واستعادتها</p></div>
+      <span style={{fontSize:10,color:'#15945f',fontWeight:700}}>ADMIN ONLY</span>
+    </div>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+      <button type="button" style={btn} disabled={busy} onClick={()=>void makeBackup()}><Download size={15}/>{busy?'جارٍ العمل...':'Download Full Backup'}</button>
+      <button type="button" style={{...btn,background:'#eef3fa',color:'#24364e'}} disabled={busy} onClick={()=>void refresh()}><RefreshCw size={15}/>تحديث السجل</button>
+    </div>
+    <div style={{display:'grid',gap:8,marginTop:15,padding:13,border:'1px solid var(--border,#e2e8f0)',borderRadius:10}}>
+      <b style={{fontSize:12}}>Upload & Restore</b>
+      <input type="file" accept=".json,application/json" disabled={busy} onChange={e=>setRestoreFile(e.target.files?.[0]||null)} />
+      {restoreFile&&<div style={{fontSize:11,color:'var(--muted)'}}>{restoreFile.name} · {(restoreFile.size/1024/1024).toFixed(2)} MB</div>}
+      <button type="button" style={{...btn,background:'#0d7656',width:'fit-content'}} disabled={busy||!restoreFile} onClick={()=>void restore()}><Upload size={15}/>استعادة النسخة المرفوعة</button>
+      <small style={{fontSize:10,color:'var(--muted)',lineHeight:1.7}}>الاستعادة الحالية بنمط الدمج: تحدّث السجلات المطابقة وتضيف الناقصة، ولا تحذف السجلات الإضافية الموجودة حالياً.</small>
+    </div>
+    <div style={{marginTop:16}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}><b style={{fontSize:12}}>النسخ الكاملة المحفوظة سحابياً</b><span style={{fontSize:10,color:'var(--muted)'}}>{archives.length} نسخة</span></div>
+      {archives.length===0?<p style={{fontSize:11,color:'var(--muted)'}}>لا توجد نسخ كاملة بعد. أنشئ أول نسخة من الزر أعلاه.</p>:archives.map((x:any)=><div key={x.name} style={{display:'flex',justifyContent:'space-between',gap:8,padding:'9px 0',borderTop:'1px solid var(--border,#e2e8f0)',fontSize:11}}><span>{x.name}</span><span style={{color:'var(--muted)'}}>{x.created_at?new Date(x.created_at).toLocaleString():''}</span></div>)}
+    </div>
+    <div style={{marginTop:16}}>
+      <div style={{display:'flex',alignItems:'center',gap:7,marginBottom:8}}><History size={15}/><b style={{fontSize:12}}>سجل العمليات المحفوظة تلقائياً</b></div>
+      <p style={{fontSize:10,color:'var(--muted)',margin:'0 0 8px'}}>كل إضافة أو تعديل أو حذف في جداول النظام تُسجّل تلقائياً كنقطة تغييرات قابلة للتتبع.</p>
+      <div style={{maxHeight:220,overflowY:'auto'}}>
+        {events.slice(0,50).map((x:any)=><div key={x.id} style={{display:'grid',gridTemplateColumns:'1fr auto',gap:8,padding:'7px 0',borderTop:'1px solid var(--border,#e2e8f0)',fontSize:10}}><span><b>{x.operation}</b> · {x.table_name} · {x.row_id||'—'}</span><span style={{color:'var(--muted)'}}>{new Date(x.changed_at).toLocaleString()}</span></div>)}
+        {!events.length&&<p style={{fontSize:11,color:'var(--muted)'}}>لا توجد عمليات مسجلة بعد.</p>}
+      </div>
+    </div>
+    {message&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#effaf4',color:'#21865e',fontSize:11}}>{message}</div>}
+    {error&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#fff1f0',color:'#b42318',fontSize:11}}>{error}</div>}
+  </section>
+}
 
 function PipedriveSettings() {
   const [apiToken, setApiToken] = useState('')
