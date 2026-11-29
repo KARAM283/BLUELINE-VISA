@@ -256,6 +256,14 @@ export default function App() {
               {appIcons[item.view] ? <img className="app-quick-custom-icon" src={appIcons[item.view]} alt=""/> : item.icon}<span>{item.label}</span>
             </button>)}
           </nav>
+          {!showAppLauncher && (() => {
+            const currentApp = appItems.find(item => item.view === view)
+            if (!currentApp) return null
+            return <div className="app-current-identity" aria-label={currentApp.label}>
+              <span className="app-current-identity-icon">{appIcons[currentApp.view] ? <img src={appIcons[currentApp.view]} alt=""/> : currentApp.icon}</span>
+              <strong>{currentApp.label}</strong>
+            </div>
+          })()}
         </div>
         <div className="top-actions app-top-actions">{themeToggle}<InstallAppButton isEnglish={isEnglish}/><button className="language-toggle" onClick={toggleLanguage} type="button" aria-label="Switch language">{isEnglish ? 'العربية' : 'English'}</button><span className="today">{new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'ar-IQ',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" title={isEnglish ? 'Notifications' : 'الإشعارات'}><Bell size={18}/><i/></button><div className="top-avatar">{displayName.slice(0,1)}</div><button className="icon-btn app-signout" onClick={signOut} title={isEnglish ? 'Sign out' : 'تسجيل الخروج'}><LogOut size={17}/></button></div>
       </header>
