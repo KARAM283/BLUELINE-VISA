@@ -556,7 +556,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
      const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createOrganization',name:companyName.trim(),phone:companyNumber.trim(),address:companyLocation.trim()}})
      if(pushError)throw pushError
      if(pushData?.error)throw new Error(pushData.error)
-     setPipedriveNotice(isEnglish?'Company was also created in Pipedrive.':'تمت إضافة الشركة أيضاً إلى Pipedrive.')
+     setPipedriveNotice(pushData?.skipped?(isEnglish?'Saved in Blue Line. Connect Pipedrive to enable automatic sync.':'تم الحفظ في Blue Line. اربط Pipedrive لتفعيل الإضافة التلقائية.'):(isEnglish?'Company was also created in Pipedrive.':'تمت إضافة الشركة أيضاً إلى Pipedrive.'))
     }catch(pushErr){
      const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
      setPipedriveNotice(isEnglish?'Saved in Blue Line, but Pipedrive sync failed: '+detail:'تم الحفظ في Blue Line لكن تعذرت الإضافة إلى Pipedrive: '+detail)
@@ -716,7 +716,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
      const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createPerson',name:payload.full_name,phone:payload.phone,email:null}})
      if(pushError)throw pushError
      if(pushData?.error)throw new Error(pushData.error)
-     setPipedriveNotice(isEnglish?'Customer was also created in Pipedrive.':'تمت إضافة العميل أيضاً إلى Pipedrive.')
+     setPipedriveNotice(pushData?.skipped?(isEnglish?'Saved in Blue Line. Connect Pipedrive to enable automatic sync.':'تم الحفظ في Blue Line. اربط Pipedrive لتفعيل الإضافة التلقائية.'):(isEnglish?'Customer was also created in Pipedrive.':'تمت إضافة العميل أيضاً إلى Pipedrive.'))
     }catch(pushErr){
      const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
      setPipedriveNotice(isEnglish?'Saved in Blue Line, but Pipedrive sync failed: '+detail:'تم الحفظ في Blue Line لكن تعذرت الإضافة إلى Pipedrive: '+detail)
