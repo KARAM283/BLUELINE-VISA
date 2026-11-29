@@ -13,6 +13,7 @@ export default function PipedriveWorkspace({ isEnglish }: { isEnglish: boolean }
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
   const [connected, setConnected] = useState(false)
+  const [companyDomain, setCompanyDomain] = useState('')
   const [lastSynced, setLastSynced] = useState<string | null>(null)
   const [counts, setCounts] = useState({ people: 0, organizations: 0 })
   const [notice, setNotice] = useState('')
@@ -45,6 +46,7 @@ export default function PipedriveWorkspace({ isEnglish }: { isEnglish: boolean }
     setPeople(p.data ?? [])
     setOrganizations(o.data ?? [])
     setConnected(!!c.connected)
+    setCompanyDomain(typeof c.companyDomain === 'string' ? c.companyDomain : '')
     setLastSynced(c.lastSyncedAt || null)
     setCounts({ people: c.peopleCount || p.data?.length || 0, organizations: c.organizationCount || o.data?.length || 0 })
   }
@@ -74,6 +76,11 @@ export default function PipedriveWorkspace({ isEnglish }: { isEnglish: boolean }
   const filteredPeople = useMemo(() => people.filter(x => [x.name, x.phone, x.email, x.organization_name].some(v => v?.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))), [people, query])
   const filteredOrganizations = useMemo(() => organizations.filter(x => [x.name, x.phone, x.address, x.website].some(v => v?.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))), [organizations, query])
   const label = (ar: string, en: string) => isEnglish ? en : ar
+  const pipedrivePersonUrl = (externalId: string) => {
+    const domain = companyDomain.trim().replace(/^https?:\/\//i, '').replace(/\.pipedrive\.com\/?$/i, '').replace(/\/$/, '')
+    if (!/^[a-z0-9-]+$/i.test(domain) || !/^\d+$/.test(externalId)) return null
+    return `https://${domain}.pipedrive.com/person/${encodeURIComponent(externalId)}`
+  }
   const panel: React.CSSProperties = { background: 'var(--panel, #fff)', border: '1px solid var(--border, #e8edf4)', borderRadius: 14, padding: 20 }
   const muted: React.CSSProperties = { color: 'var(--muted, #8793a5)' }
   const input: React.CSSProperties = { width: '100%', minWidth: 180, border: '1px solid var(--border, #e2e8f0)', borderRadius: 9, padding: '11px 13px', background: 'var(--input-bg, #fff)', color: 'var(--text, #26364c)', font: 'inherit', fontSize: 12 }
@@ -111,7 +118,10 @@ export default function PipedriveWorkspace({ isEnglish }: { isEnglish: boolean }
         <button type="button" onClick={() => setTab('organizations')} style={{ border: 0, borderBottom: tab === 'organizations' ? '2px solid #b18a4c' : '2px solid transparent', background: 'transparent', color: tab === 'organizations' ? 'var(--text, #1e2b40)' : muted.color, padding: '10px 14px', display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 700 }}><Building2 size={16}/>{label('الشركات','Organizations')} ({organizations.length})</button>
       </div>
       {loading ? <div className="loading-card">{label('جارٍ تحميل البيانات...','Loading records...')}</div> : tab === 'people' ? (
-        filteredPeople.length ? <div style={{ overflowX: 'auto' }}><table style={{ minWidth: 680 }}><thead><tr><th>{label('الاسم','Name')}</th><th>{label('رقم الهاتف','Phone')}</th><th>Email</th><th>{label('الشركة','Organization')}</th></tr></thead><tbody>{filteredPeople.map(p => <tr key={p.external_id}><td><b>{p.name}</b><small>PD #{p.external_id}</small></td><td dir="ltr">{p.phone || '—'}</td><td dir="ltr">{p.email || '—'}</td><td>{p.organization_name || '—'}</td></tr>)}</tbody></table></div> : <div className="empty-state"><Users size={25}/><b>{label('لا توجد جهات اتصال','No people found')}</b><span>{label('نفّذ المزامنة لاستيراد الأسماء والأرقام.','Run a sync to import names and phone numbers.')}</span></div>
+        filteredPeople.length ? <div style={{ overflowX: 'auto' }}><table style={{ minWidth: 680 }}><thead><tr><th>{label('الاسم','Name')}</th><th>{label('رقم الهاتف','Phone')}</th><th>Email</th><th>{label('الشركة','Organization')}</th><th>{label('فتح','Open')}</th></tr></thead><tbody>{filteredPeople.map(p => {
+          const personUrl = pipedrivePersonUrl(p.external_id)
+          return <tr key={p.external_id}><td><b>{p.name}</b><small>PD #{p.external_id}</small></td><td dir="ltr">{p.phone || '—'}</td><td dir="ltr">{p.email || '—'}</td><td>{p.organization_name || '—'}</td><td>{personUrl ? <a href={personUrl} target="_blank" rel="noopener noreferrer" title={label('فتح جهة الاتصال في Pipedrive','Open contact in Pipedrive')} aria-label={label(`فتح جهة اتصال ${p.name} في Pipedrive`,`Open ${p.name} in Pipedrive`)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid var(--border, #dbe3ed)', borderRadius: 8, padding: '7px 10px', color: 'var(--text, #26364c)', textDecoration: 'none', fontSize: 11, fontWeight: 650, whiteSpace: 'nowrap' }}><ExternalLink size={13}/>{label('فتح جهة الاتصال','Open contact')}</a> : <span style={{ ...muted, fontSize: 11 }}>{label('اربط نطاق Pipedrive','Connect Pipedrive domain')}</span>}</td></tr>
+        })}</tbody></table></div> : <div className="empty-state"><Users size={25}/><b>{label('لا توجد جهات اتصال','No people found')}</b><span>{label('نفّذ المزامنة لاستيراد الأسماء والأرقام.','Run a sync to import names and phone numbers.')}</span></div>
       ) : filteredOrganizations.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 12 }}>{filteredOrganizations.map(o => <article key={o.external_id} style={{ border: '1px solid var(--border, #e8edf4)', borderRadius: 12, padding: 16, minWidth: 0 }}><div style={{ display: 'flex', gap: 9, alignItems: 'center', marginBottom: 12 }}><div style={{ width: 38, height: 38, borderRadius: 10, background: '#eaf1fb', color: '#3768a7', display: 'grid', placeItems: 'center' }}><Building2 size={19}/></div><div style={{ minWidth: 0 }}><b style={{ display: 'block', color: 'var(--text, #24334a)', fontSize: 13 }}>{o.name}</b><small style={muted}>PD #{o.external_id}</small></div></div><div style={{ display: 'grid', gap: 8, fontSize: 11, ...muted }}>{o.phone && <span><Phone size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 6 }}/>{o.phone}</span>}{o.address && <span><MapPin size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 6 }}/>{o.address}</span>}{o.website && <span><ExternalLink size={13} style={{ verticalAlign: 'middle', marginInlineEnd: 6 }}/>{o.website}</span>}</div></article>)}</div> : <div className="empty-state"><Building2 size={25}/><b>{label('لا توجد شركات','No organizations found')}</b><span>{label('نفّذ المزامنة لاستيراد الشركات.','Run a sync to import organizations.')}</span></div>}
     </section>
     <div style={{ fontSize: 10, textAlign: 'center', ...muted }}>{label('البيانات للعرض والبحث داخل Blue Line Visa. مصدر السجل هو Pipedrive.','Records are mirrored for viewing and search in Blue Line Visa. Pipedrive remains the source of truth.')}</div>
