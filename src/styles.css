@@ -1304,3 +1304,76 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 :root:has(.app-shell.dark-mode) .modal-backdrop>.modal-card .individual-customer-detail{
   color:#dce6f2!important;
 }
+
+/* App Launcher + horizontal application navigation */
+.app-shell .main-area{margin:0!important;min-width:0}
+.app-shell .app-topbar{position:sticky;top:0;z-index:18;height:76px;padding:0 28px;gap:18px;background:rgba(255,255,255,.88);border-bottom:1px solid #e4eaf2;backdrop-filter:blur(22px);box-shadow:0 6px 24px #1729430a}
+.app-topbar-navigation{display:flex;align-items:center;gap:16px;min-width:0;flex:1}
+.app-launcher-trigger{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;border:1px solid #dbe4ef;border-radius:12px;background:#f5f8fc;color:#263b56;font-size:12px;font-weight:700;white-space:nowrap;transition:.2s}
+.app-launcher-trigger:hover,.app-launcher-trigger.active{background:#eaf2fc;border-color:#b9cce4;color:#1c5b9c}
+.app-topbar-divider{width:1px;height:30px;background:#e2e8f0;flex:none}
+.app-quick-nav{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.app-quick-nav::-webkit-scrollbar{display:none}
+.app-quick-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:#718096;font-size:11px;white-space:nowrap;transition:.2s}
+.app-quick-link svg{width:16px;height:16px;flex:none}
+.app-quick-link:hover{background:#f0f5fb;color:#315f91}
+.app-quick-link.active{background:#eaf2fc;color:#1f66a8;box-shadow:inset 0 0 0 1px #d8e7f7}
+.app-top-actions{gap:10px;flex:none}
+.app-signout{width:36px;height:36px}
+.app-launcher-page{width:min(1440px,100%);min-height:calc(100vh - 76px);margin:0 auto;padding:58px clamp(20px,5vw,68px) 28px;display:flex;flex-direction:column}
+.app-launcher-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:52px}
+.app-launcher-heading h1{margin:9px 0 5px;color:#172943;font-size:clamp(28px,3vw,38px);letter-spacing:-.7px}
+.app-launcher-heading p{margin:0;color:#8290a3;font-size:13px;line-height:1.8}
+.app-launcher-user{display:flex;align-items:center;gap:11px;padding:10px 13px;border:1px solid #e3eaf2;border-radius:15px;background:#fff;box-shadow:0 7px 22px #17294308}
+.app-launcher-user>div:nth-child(2){min-width:100px}
+.app-launcher-user b,.app-launcher-user small{display:block}
+.app-launcher-user b{font-size:12px;color:#263b56}
+.app-launcher-user small{font-size:10px;color:#8b98a9;margin-top:3px}
+.app-launcher-user>button{width:32px;height:32px;border:0;border-radius:9px;background:#f1f5f9;color:#718096;display:grid;place-items:center}
+.app-launcher-section-title{display:flex;align-items:end;justify-content:space-between;margin-bottom:19px}
+.app-launcher-section-title h2{font-size:16px;color:#263b56;margin:0}
+.app-launcher-section-title p{font-size:11px;color:#8b98a9;margin:5px 0 0}
+.app-launcher-section-title>span{font-size:9px;letter-spacing:1.5px;color:#9aa8b9;font-weight:700}
+.app-launcher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.app-launcher-card{position:relative;min-height:126px;display:flex;align-items:center;gap:15px;padding:20px 18px;border:1px solid #e3eaf2;border-radius:18px;background:linear-gradient(145deg,#fff,#f9fbfe);color:#263b56;text-align:start;box-shadow:0 7px 24px #17294308;transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+.app-launcher-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--app-accent,#4787c5);opacity:.0;transition:opacity .2s}
+.app-launcher-card:hover{transform:translateY(-3px);border-color:#c7d9ed;box-shadow:0 14px 30px #17294312}
+.app-launcher-card:hover:before{opacity:1}
+.app-launcher-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:16px;background:var(--app-tint,#eaf2fc);color:var(--app-accent,#4787c5)}
+.app-launcher-icon svg{width:24px;height:24px}
+.app-launcher-card-copy{display:block;min-width:0;flex:1}
+.app-launcher-card-copy b,.app-launcher-card-copy small{display:block}
+.app-launcher-card-copy b{font-size:14px;color:#263b56}
+.app-launcher-card-copy small{font-size:10px;line-height:1.7;color:#8b98a9;margin-top:6px}
+.app-launcher-open{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#f0f4f9;color:#91a1b4;flex:none}
+.app-launcher-count{position:absolute;top:12px;inset-inline-end:13px;min-width:23px;padding:3px 7px;border-radius:20px;background:#eaf2fc;color:#3474b4;font-size:10px;font-weight:700;text-align:center}
+.app-launcher-tone-0{--app-accent:#3478bd;--app-tint:#eaf2fc}
+.app-launcher-tone-1{--app-accent:#7662c8;--app-tint:#f0edfc}
+.app-launcher-tone-2{--app-accent:#c28b43;--app-tint:#fbf3e7}
+.app-launcher-tone-3{--app-accent:#269b8a;--app-tint:#e7f6f2}
+.app-launcher-tone-4{--app-accent:#4b8cba;--app-tint:#eaf4fa}
+.app-launcher-tone-5{--app-accent:#6d829d;--app-tint:#edf1f6}
+.app-launcher-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:auto;padding-top:65px;color:#a1adbc;font-size:8px;letter-spacing:1.3px}
+.app-launcher-footer .brand-logo{max-width:150px;height:42px;filter:grayscale(.15);opacity:.78}
+.app-shell.dark-mode .app-topbar{background:rgba(17,28,44,.9)!important;border-color:#2b3a50!important;box-shadow:0 6px 24px #0003!important}
+.app-shell.dark-mode .app-launcher-trigger{background:#1b2a3e;border-color:#34475f;color:#dce6f2}
+.app-shell.dark-mode .app-launcher-trigger:hover,.app-shell.dark-mode .app-launcher-trigger.active{background:#203b59;border-color:#416487;color:#f1f6fc}
+.app-shell.dark-mode .app-topbar-divider{background:#2b3a50}
+.app-shell.dark-mode .app-quick-link{color:#9aabc0}
+.app-shell.dark-mode .app-quick-link:hover,.app-shell.dark-mode .app-quick-link.active{background:#203149;color:#e5edf7;box-shadow:inset 0 0 0 1px #34475f}
+.app-shell.dark-mode .app-launcher-heading h1,.app-shell.dark-mode .app-launcher-section-title h2{color:#edf3fb}
+.app-shell.dark-mode .app-launcher-heading p,.app-shell.dark-mode .app-launcher-section-title p{color:#9aabc0}
+.app-shell.dark-mode .app-launcher-user{background:#151f2e;border-color:#2b3a50;box-shadow:0 7px 22px #0003}
+.app-shell.dark-mode .app-launcher-user b{color:#edf3fb}
+.app-shell.dark-mode .app-launcher-user small{color:#9aabc0}
+.app-shell.dark-mode .app-launcher-user>button{background:#1b2a3e;color:#dce6f2}
+.app-shell.dark-mode .app-launcher-card{background:linear-gradient(145deg,#172438,#121d2c);border-color:#2b3a50;color:#e5edf7;box-shadow:0 7px 24px #0003}
+.app-shell.dark-mode .app-launcher-card:hover{border-color:#45617f;box-shadow:0 14px 30px #0005}
+.app-shell.dark-mode .app-launcher-card-copy b{color:#edf3fb}
+.app-shell.dark-mode .app-launcher-card-copy small{color:#9aabc0}
+.app-shell.dark-mode .app-launcher-open{background:#203149;color:#b8cce2}
+.app-shell.dark-mode .app-launcher-count{background:#203b59;color:#b9d7f4}
+.app-shell.dark-mode .app-launcher-footer{color:#71839b}
+@media(max-width:1100px){.app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-topbar{padding:0 18px}.app-quick-link{padding:0 8px}.app-quick-link span{display:none}.app-quick-link svg{width:19px;height:19px}}
+@media(max-width:760px){.app-shell .app-topbar{height:auto;min-height:64px;padding:9px 12px;align-items:center;gap:8px}.app-topbar-navigation{gap:8px}.app-launcher-trigger{height:38px;padding:0 10px}.app-launcher-trigger span{display:none}.app-topbar-divider{height:25px}.app-quick-nav{gap:2px}.app-quick-link{min-width:36px;min-height:36px;padding:0 8px}.app-top-actions{gap:6px}.app-top-actions .today,.app-top-actions .app-signout{display:none}.app-top-actions .theme-toggle,.app-top-actions .language-toggle{width:34px;height:34px;min-width:34px;padding:0;font-size:9px}.app-launcher-page{min-height:calc(100vh - 64px);padding:36px 16px 20px}.app-launcher-heading{align-items:flex-start;flex-direction:column;margin-bottom:34px}.app-launcher-user{align-self:stretch}.app-launcher-grid{grid-template-columns:1fr;gap:10px}.app-launcher-card{min-height:102px;padding:15px}.app-launcher-footer{padding-top:45px;flex-wrap:wrap}.app-launcher-footer .brand-logo{max-width:120px;height:35px}}
+@media(max-width:420px){.app-top-actions .language-toggle{display:none}.app-quick-link{min-width:32px;padding:0 6px}.app-launcher-icon{width:48px;height:48px}.app-launcher-card-copy b{font-size:13px}}
