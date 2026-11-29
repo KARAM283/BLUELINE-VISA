@@ -1759,3 +1759,5 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
  .travel-operations-brand-lockup .app-launcher-wordmark{font-size:10px}
  .travel-operations-brand-lockup img{width:58px}
 }
+
+.top-actions .top-avatar{border:0;cursor:pointer;padding:0;font:inherit;}
