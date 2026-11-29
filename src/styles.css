@@ -1662,3 +1662,100 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .travel-subapp-grid .app-launcher-card-copy{
   text-align:center;
 }
+
+
+/* Travel Operations landing page mirrors the main Blue Line app launcher */
+.travel-operations-launcher{
+  width:min(1440px,100%);
+  min-height:calc(100vh - 116px);
+  margin:0 auto;
+  padding:clamp(34px,4.5vh,62px) clamp(20px,5vw,68px) 24px;
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.travel-operations-heading{margin-bottom:clamp(38px,6vh,66px)}
+.travel-operations-heading h1{font-size:clamp(30px,3vw,40px)}
+.travel-operations-apps{
+  grid-template-columns:repeat(2,minmax(142px,160px))!important;
+  justify-content:center!important;
+  justify-items:center;
+  gap:clamp(34px,6vw,82px)!important;
+  margin-top:18px!important;
+}
+.travel-operations-apps .app-launcher-card{
+  width:100%;
+  min-height:0;
+  aspect-ratio:1/1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  padding:12px;
+  text-align:center;
+  border:1px solid #dce6f1;
+  border-radius:23px;
+  background:#fff;
+  box-shadow:0 0 18px #ffffffaa,0 0 34px #69a9f455;
+}
+.travel-operations-apps .app-launcher-icon{
+  width:76px;height:76px;border-radius:20px;
+  background:#fff;color:#287dc8;
+  box-shadow:0 0 13px #fff,0 0 26px #6db5ff88;
+}
+.travel-operations-apps .app-launcher-icon svg{width:42px;height:42px}
+.travel-operations-apps .app-launcher-card-copy b{font-size:13px}
+.travel-operations-brand-lockup{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:clamp(18px,3vw,48px);
+  width:100%;
+  margin-top:auto;
+  padding:clamp(72px,13vh,150px) 0 35px;
+}
+.travel-operations-brand-lockup .app-launcher-wordmark{
+  font-family:Futura,"Futura PT","Century Gothic",sans-serif;
+  font-weight:100;
+  font-size:clamp(24px,3.2vw,48px);
+  line-height:1;
+  white-space:nowrap;
+  color:#f5fbff;
+  text-shadow:0 0 5px #fff,0 0 14px #c5e5ff,0 0 32px #78baff;
+}
+.travel-operations-brand-lockup .app-launcher-wordmark-left{text-align:right}
+.travel-operations-brand-lockup .app-launcher-wordmark-right{text-align:left}
+.travel-operations-brand-lockup img{
+  width:clamp(120px,14vw,190px);
+  height:auto;
+  filter:drop-shadow(0 0 12px #398fffbb) drop-shadow(0 0 30px #398fff66);
+}
+.travel-operations-footer{padding-top:12px}
+.travel-operations-footer .brand-logo{width:100px;height:38px;object-fit:contain}
+.app-shell:not(.dark-mode) .travel-operations-apps .app-launcher-card{
+  border-color:#dce8f5;
+  box-shadow:0 0 16px #ffffff,0 0 30px #438fdc55;
+}
+.app-shell:not(.dark-mode) .travel-operations-brand-lockup .app-launcher-wordmark{
+  color:#287fd0;
+  text-shadow:0 0 5px #69b8ff,0 0 14px #278cff,0 0 30px #1475dfaa;
+}
+@media(max-width:760px){
+ .travel-operations-launcher{min-height:calc(100vh - 90px);padding:28px 16px 18px}
+ .travel-operations-heading{margin-bottom:38px}
+ .travel-operations-apps{gap:22px!important}
+ .travel-operations-apps .app-launcher-icon{width:62px;height:62px}
+ .travel-operations-brand-lockup{gap:8px;padding-top:70px}
+ .travel-operations-brand-lockup .app-launcher-wordmark{font-size:clamp(12px,3vw,22px);letter-spacing:.01em}
+ .travel-operations-brand-lockup img{width:clamp(66px,14vw,100px)}
+ .travel-operations-footer{font-size:6px;letter-spacing:.7px}
+}
+@media(max-width:420px){
+ .travel-operations-apps{grid-template-columns:repeat(2,minmax(120px,140px))!important}
+ .travel-operations-brand-lockup{gap:5px}
+ .travel-operations-brand-lockup .app-launcher-wordmark{font-size:10px}
+ .travel-operations-brand-lockup img{width:58px}
+}
