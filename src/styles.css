@@ -1579,3 +1579,51 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
  .app-launcher-wordmark{font-size:clamp(11px,2.7vw,16px);letter-spacing:.02em}
  .app-launcher-watermark img{width:clamp(65px,17vw,90px)}
 }
+
+
+/* Explicit three-column brand arrangement: DISCOVER | logo | THE BEYOND */
+.app-launcher-watermark{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  justify-content:stretch;
+  width:100%;
+  flex:1 0 100%;
+  min-height:220px;
+  gap:clamp(18px,3vw,48px);
+  padding:30px clamp(8px,3vw,44px) 18px;
+}
+.app-launcher-wordmark{
+  display:block;
+  min-width:0;
+  white-space:nowrap;
+  font-family:Futura,"Futura PT","Century Gothic",sans-serif;
+  font-size:clamp(24px,3.2vw,48px);
+  font-weight:100;
+  line-height:1;
+  letter-spacing:.045em;
+  color:#2587ed;
+  text-shadow:0 0 5px #6ab8ff,0 0 13px #278cff,0 0 30px #1475dfaa;
+}
+.app-launcher-wordmark-left{text-align:right}
+.app-launcher-wordmark-right{text-align:left}
+.app-launcher-watermark img{
+  grid-column:2;
+  grid-row:1;
+  width:clamp(120px,14vw,190px);
+  max-width:none;
+}
+.app-shell.dark-mode .app-launcher-wordmark{
+  color:#f4faff;
+  text-shadow:0 0 5px #fff,0 0 14px #c5e5ff,0 0 32px #78baff;
+}
+@media(max-width:760px){
+ .app-launcher-watermark{min-height:160px;gap:10px;padding-inline:4px}
+ .app-launcher-wordmark{font-size:clamp(14px,3vw,22px);letter-spacing:.015em}
+ .app-launcher-watermark img{width:clamp(68px,14vw,105px)}
+}
+@media(max-width:430px){
+ .app-launcher-watermark{gap:6px}
+ .app-launcher-wordmark{font-size:clamp(10px,3.1vw,14px);letter-spacing:0}
+ .app-launcher-watermark img{width:58px}
+}
