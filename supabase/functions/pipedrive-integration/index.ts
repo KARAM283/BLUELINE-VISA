@@ -23,16 +23,14 @@ Deno.serve(async (req: Request) => {
   const { data: activeProfile, error: activeProfileError } = await userClient.from("profiles").select("is_active").eq("id", user.id).maybeSingle();
   if (activeProfileError || !activeProfile?.is_active) return reply(403, { error: "حسابك غير مفعل. تواصل مع المدير." });
 
-  const { data: activeProfile, error: activeProfileError } = await userClient.from("profiles").select("is_active").eq("id", user.id).maybeSingle();
-  if (activeProfileError || !activeProfile?.is_active) return reply(403, { error: "حسابك غير مفعل. تواصل مع المدير." });
-
-  const { data: roles, error: roleError } = await userClient.from("user_roles").select("role").eq("user_id", user.id);
-  if (roleError) return reply(403, { error: "تعذر التحقق من صلاحيات الحساب." });
-  if (!(roles || []).some((r: { role: string }) => r.role === "admin")) return reply(403, { error: "إدارة اتصال Pipedrive متاحة لمدير النظام فقط." });
-
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply(400, { error: "طلب غير صالح." }); }
   const action = String(body.action || "config");
+  const { data: roles, error: roleError } = await userClient.from("user_roles").select("role").eq("user_id", user.id);
+  if (roleError) return reply(403, { error: "تعذر التحقق من صلاحيات الحساب." });
+  const isAdmin = (roles || []).some((r: { role: string }) => r.role === "admin");
+  const isCreateAction = action === "createPerson" || action === "createOrganization";
+  if (!isAdmin && !isCreateAction) return reply(403, { error: "إدارة اتصال Pipedrive متاحة لمدير النظام فقط." });
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
   async function getSaved() {
@@ -103,6 +101,51 @@ Deno.serve(async (req: Request) => {
       const { error } = await admin.from("pipedrive_settings").upsert({ id: true, api_token: apiToken, company_name: account.company || account.name, company_domain: account.domain, is_connected: true, updated_at: new Date().toISOString() }, { onConflict: "id" });
       if (error) throw error;
       return reply(200, { success: true, account });
+    }
+    if (action === "createPerson" || action === "createOrganization") {
+      const saved = await getSaved();
+      if (!saved?.api_token || !saved.is_connected) return reply(200, { success: true, skipped: true, reason: "Pipedrive is not connected." });
+      const isPerson = action === "createPerson";
+      const name = String(body.name || "").trim();
+      if (!name) return reply(400, { error: "الاسم مطلوب لإضافة السجل إلى Pipedrive." });
+      const phone = String(body.phone || "").trim();
+      const email = String(body.email || "").trim();
+      const address = String(body.address || "").trim();
+      const fields: Record<string, unknown> = { name };
+      if (phone) fields[isPerson ? "phone" : "phone"] = [{ value: phone, primary: true, label: "work" }];
+      if (isPerson && email) fields.email = [{ value: email, primary: true, label: "work" }];
+      if (!isPerson && address) fields.address = address;
+      const endpoint = isPerson ? "persons" : "organizations";
+      const response = await fetch("https://api.pipedrive.com/v1/" + endpoint + "?api_token=" + encodeURIComponent(saved.api_token), {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
+        signal: AbortSignal.timeout(20000)
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload?.success !== true || !payload?.data?.id) {
+        throw new Error(payload?.error || payload?.error_info || "تعذرت إضافة السجل إلى Pipedrive.");
+      }
+      const remote = payload.data;
+      const syncedAt = new Date().toISOString();
+      if (isPerson) {
+        const { error } = await admin.from("pipedrive_people").upsert({
+          external_id: String(remote.id), name: String(remote.name || name),
+          first_name: remote.first_name || null, last_name: remote.last_name || null,
+          phone: phone || null, email: email || null,
+          organization_external_id: null, organization_name: null,
+          raw_data: remote, synced_at: syncedAt
+        }, { onConflict: "external_id" });
+        if (error) throw error;
+      } else {
+        const { error } = await admin.from("pipedrive_organizations").upsert({
+          external_id: String(remote.id), name: String(remote.name || name),
+          phone: phone || null, address: address || null,
+          website: remote.website || null, raw_data: remote, synced_at: syncedAt
+        }, { onConflict: "external_id" });
+        if (error) throw error;
+      }
+      return reply(200, { success: true, externalId: String(remote.id), kind: endpoint });
     }
     if (action === "sync") {
       const saved = await getSaved();
