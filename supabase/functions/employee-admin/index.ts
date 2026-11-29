@@ -36,17 +36,23 @@ Deno.serve(async (req) => {
         allUsers.push(...data.users);
         if (data.users.length < 1000) break;
       }
-      const [{ data: profiles, error: profilesError }, { data: roles, error: rolesError }] = await Promise.all([
-        admin.from("profiles").select("id,full_name,is_active,created_at"),
+      const [{ data: profiles, error: profilesError }, { data: roles, error: rolesError }, { data: presence, error: presenceError }] = await Promise.all([
+        admin.from("profiles").select("id,full_name,is_active,created_at,phone,job_title,department,avatar_path,bio,last_seen_at"),
         admin.from("user_roles").select("user_id,role"),
+        admin.from("employee_presence").select("user_id,is_online,last_seen_at,current_section,current_action,updated_at"),
       ]);
       if (profilesError) throw profilesError;
       if (rolesError) throw rolesError;
+      if (presenceError) throw presenceError;
       const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
       const roleMap = new Map<string, string[]>(); for (const r of roles || []) roleMap.set(r.user_id, [...(roleMap.get(r.user_id) || []), r.role]);
+      const presenceMap = new Map((presence || []).map((p: any) => [p.user_id, p]));
       return reply({ users: allUsers.map((u: any) => {
         const p: any = profileMap.get(u.id);
-        return { id: u.id, email: u.email || "", full_name: p?.full_name || u.user_metadata?.full_name || "", is_active: p?.is_active ?? true, roles: roleMap.get(u.id) || ["employee"], created_at: u.created_at };
+        const live: any = presenceMap.get(u.id);
+        const seenAt = live?.last_seen_at || p?.last_seen_at || null;
+        const fresh = !!live?.is_online && !!live?.updated_at && Date.now() - new Date(live.updated_at).getTime() < 90000;
+        return { id: u.id, email: u.email || "", full_name: p?.full_name || u.user_metadata?.full_name || "", is_active: p?.is_active ?? true, roles: roleMap.get(u.id) || ["employee"], created_at: u.created_at, phone:p?.phone||"", job_title:p?.job_title||"", department:p?.department||"", avatar_path:p?.avatar_path||null, bio:p?.bio||"", last_seen_at:seenAt, is_online:fresh, current_section:fresh?live?.current_section:null, current_action:fresh?live?.current_action:null };
       }) });
     }
     if (action === "create") {
