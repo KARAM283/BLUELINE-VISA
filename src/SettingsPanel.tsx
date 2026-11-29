@@ -95,8 +95,9 @@ function BackupRestorePanel({canManage}:{canManage:boolean}) {
   const [events,setEvents]=useState<any[]>([]);
   const [archives,setArchives]=useState<any[]>([]);
   const [restoreFile,setRestoreFile]=useState<File|null>(null);
-  const endpoint=(import.meta.env.VITE_SUPABASE_URL as string|undefined)||'';
-  const anon=(import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined)||'';
+  const viteEnv = (import.meta as ImportMeta & { readonly env: { readonly VITE_SUPABASE_URL?: string; readonly VITE_SUPABASE_ANON_KEY?: string } }).env;
+  const endpoint = viteEnv.VITE_SUPABASE_URL || '';
+  const anon = viteEnv.VITE_SUPABASE_ANON_KEY || '';
   async function request(action:string,payload:Record<string,unknown>={},download=false){
     if(!supabase)throw new Error('Supabase غير متصل');
     const {data:{session}}=await supabase.auth.getSession();
