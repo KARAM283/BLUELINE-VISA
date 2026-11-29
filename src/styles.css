@@ -1528,3 +1528,54 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
   .app-launcher-watermark{flex-basis:130px;min-height:130px}
   .app-launcher-watermark img{width:145px}
 }
+
+
+/* Blue Line centered brand lockup */
+.app-launcher-watermark{
+  flex:1 0 190px;
+  min-height:190px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(16px,2.4vw,34px);
+  padding:24px 18px 12px;
+  pointer-events:none;
+}
+.app-launcher-watermark img{
+  display:block;
+  flex:0 0 auto;
+  width:clamp(115px,13vw,170px);
+  height:auto;
+  opacity:.96;
+  filter:drop-shadow(0 0 10px #3478bd88) drop-shadow(0 0 25px #3478bd55);
+}
+.app-launcher-wordmark{
+  color:#287bd0;
+  font-family:Futura,"Futura PT","Century Gothic",sans-serif;
+  font-size:clamp(21px,2.35vw,35px);
+  font-weight:100;
+  line-height:1;
+  letter-spacing:.075em;
+  white-space:nowrap;
+  text-shadow:0 0 5px #4da4ff,0 0 13px #278cff,0 0 28px #1475df99;
+}
+.app-launcher-wordmark-left{text-align:right}
+.app-launcher-wordmark-right{text-align:left}
+.app-shell.dark-mode .app-launcher-wordmark{
+  color:#eaf5ff;
+  text-shadow:0 0 5px #fff,0 0 13px #b9dcff,0 0 28px #78baff;
+}
+.app-shell.dark-mode .app-launcher-watermark img{
+  opacity:1;
+  filter:drop-shadow(0 0 12px #398fffbb) drop-shadow(0 0 30px #398fff66);
+}
+@media(max-width:900px){
+ .app-launcher-watermark{gap:14px}
+ .app-launcher-wordmark{font-size:clamp(16px,2.2vw,23px);letter-spacing:.045em}
+ .app-launcher-watermark img{width:clamp(90px,12vw,120px)}
+}
+@media(max-width:600px){
+ .app-launcher-watermark{flex-basis:145px;min-height:145px;gap:9px;padding-inline:8px}
+ .app-launcher-wordmark{font-size:clamp(11px,2.7vw,16px);letter-spacing:.02em}
+ .app-launcher-watermark img{width:clamp(65px,17vw,90px)}
+}
