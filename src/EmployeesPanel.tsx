@@ -10,7 +10,7 @@ type ActivityRow = { id:number; actor_id:string|null; responsible_id:string|null
 const roleLabel:Record<string,string>={admin:'مدير النظام',manager:'مدير',visa_creator:'منشئ معاملات Visa',employee:'موظف'}
 const sectionLabel:Record<string,string>={overview:'نظرة عامة',cases:'VISA',documents:'الوثائق','travel-operations':'Travel Operations',pipedrive:'Pipedrive',employees:'الموظفون',settings:'إعدادات النظام'}
 const entityLabel:Record<string,string>={visa_cases:'VISA',case_documents:'وثائق',case_notes:'ملاحظات',case_finances:'مالية',payments:'دفعات',appointments:'مواعيد',tasks:'مهام',companies:'شركة',company_employees:'موظف شركة',individual_customers:'CUSTOMER',individual_customer_attachments:'مرفقات عميل',company_employee_attachments:'مرفقات موظف شركة',flight_tickets:'FLIGHT',visa_pipelines:'Pipeline',visa_types:'نوع فيزا',countries:'دولة',flight_pipelines:'Flight Pipeline',pipedrive_people:'جهة اتصال',pipedrive_organizations:'شركة Pipedrive',document_types:'نوع وثيقة',document_requirements:'متطلبات وثائق'}
-export default function EmployeesPanel({currentUserId}:{currentUserId:string}) {
+export default function EmployeesPanel({_currentUserId: currentUserId}:{currentUserId:string}) {
   const [users,setUsers]=useState<EmployeeUser[]>([])
   const [search,setSearch]=useState('')
   const [name,setName]=useState('')
