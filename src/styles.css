@@ -1627,3 +1627,38 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
  .app-launcher-wordmark{font-size:clamp(10px,3.1vw,14px);letter-spacing:0}
  .app-launcher-watermark img{width:58px}
 }
+
+
+/* Travel Operations uses the same icon-first launcher language */
+.travel-app-grid.app-launcher-grid,
+.travel-subapp-grid.app-launcher-grid{
+  grid-template-columns:repeat(auto-fit,minmax(142px,160px));
+  justify-content:center;
+  justify-items:center;
+  width:100%;
+  gap:24px;
+}
+.travel-app-grid .app-launcher-card,
+.travel-subapp-grid .app-launcher-card{
+  width:100%;
+  min-height:0;
+  aspect-ratio:1/1;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.travel-app-grid .app-launcher-icon,
+.travel-subapp-grid .app-launcher-icon{
+  display:grid;
+  place-items:center;
+  margin-inline:auto;
+}
+.travel-app-grid .app-launcher-icon svg,
+.travel-subapp-grid .app-launcher-icon svg{
+  width:38px;
+  height:38px;
+}
+.travel-app-grid .app-launcher-card-copy,
+.travel-subapp-grid .app-launcher-card-copy{
+  text-align:center;
+}
