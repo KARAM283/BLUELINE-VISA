@@ -1420,3 +1420,35 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .app-shell.dark-mode .launcher-icon-setting{border-color:#2b3a50}
 @media(max-width:760px){.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.app-launcher-card{padding:10px 4px;gap:9px}.app-launcher-icon{width:66px;height:66px;border-radius:19px}.app-launcher-icon svg{width:30px;height:30px}.app-launcher-card-copy b{font-size:11px}.launcher-icon-settings{padding:14px}}
 @media(max-width:420px){.app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Center application icons within the launcher */
+.app-launcher-grid{
+  grid-template-columns:repeat(auto-fit,minmax(142px,160px));
+  justify-content:center;
+  justify-items:center;
+  width:100%;
+}
+.app-launcher-card{
+  width:100%;
+  justify-self:center;
+  align-items:center;
+  text-align:center;
+}
+.app-launcher-icon{
+  margin-inline:auto;
+}
+.app-launcher-card-copy{
+  text-align:center;
+}
+@media(max-width:760px){
+  .app-launcher-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    justify-content:center;
+    justify-items:center;
+  }
+  .app-launcher-card{width:100%}
+}
+@media(max-width:420px){
+  .app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
