@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { FormEvent, ReactNode } from 'react'
-import { Activity, ArrowLeft, ArrowUpRight, Bell, BriefcaseBusiness, CalendarClock, CheckCircle2, ChevronDown, CircleAlert, FileText, FileImage, Upload, ExternalLink, LayoutDashboard, LogOut, Menu, Plus, Search, Settings2, ShieldCheck, Trash2, Users, WalletCards, X, Plane, Trees, Luggage, Compass, MapPin, Globe2, Building2, MessageCircle, Moon, Sun } from 'lucide-react'
+import { Activity, ArrowLeft, ArrowUpRight, Bell, BriefcaseBusiness, CalendarClock, CheckCircle2, CircleAlert, FileText, FileImage, Upload, ExternalLink, LayoutDashboard, LogOut, Plus, Search, Settings2, ShieldCheck, Trash2, Users, WalletCards, X, Plane, Trees, Luggage, Compass, MapPin, Globe2, Building2, MessageCircle, Moon, Sun } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { AppRole, Profile, VisaCase } from './types'
@@ -222,7 +222,6 @@ export default function App() {
     { view: 'employees' as const, label: isEnglish ? 'Employees' : 'الموظفون', icon: <Users size={22}/>, description: isEnglish ? 'Employee accounts and access' : 'حسابات الموظفين والصلاحيات', visible: role === 'admin' },
     { view: 'settings' as const, label: isEnglish ? 'System Settings' : 'إعدادات النظام', icon: <Settings2 size={22}/>, description: isEnglish ? 'Configure your workspace' : 'إدارة إعدادات النظام', visible: role === 'manager' || role === 'admin' },
   ].filter(item => item.visible)
-  const activeApp = appItems.find(item => item.view === view)
 
   return <div className={`app-shell${darkMode ? " dark-mode" : ""}`} lang={language} dir={isEnglish ? 'ltr' : 'rtl'}>
     <main className="main-area">
