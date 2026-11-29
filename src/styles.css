@@ -1452,3 +1452,54 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 @media(max-width:420px){
   .app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Current application identity in the workspace top bar */
+.app-current-identity{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  margin-inline-start:12px;
+  padding:7px 12px;
+  border-inline-start:1px solid #e2e8f0;
+  color:#263b56;
+  white-space:nowrap;
+}
+.app-current-identity-icon{
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  overflow:hidden;
+  border-radius:8px;
+  color:#2678c8;
+  background:#edf5ff;
+}
+.app-current-identity-icon svg{width:17px;height:17px}
+.app-current-identity-icon img{width:100%;height:100%;object-fit:cover}
+.app-current-identity strong{
+  max-width:180px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:12px;
+  font-weight:750;
+}
+.app-shell.dark-mode .app-current-identity{
+  border-color:#2b3a50;
+  color:#edf3fb;
+}
+.app-shell.dark-mode .app-current-identity-icon{
+  background:#fff;
+  color:#14283f;
+  box-shadow:0 0 10px #fff8;
+}
+@media(max-width:760px){
+  .app-current-identity{gap:6px;margin-inline-start:5px;padding:5px 7px}
+  .app-current-identity-icon{width:25px;height:25px}
+  .app-current-identity strong{max-width:90px;font-size:10px}
+}
+@media(max-width:420px){
+  .app-current-identity strong{max-width:65px}
+}
