@@ -8,7 +8,10 @@ type Country = { id: string; name: string; iso2: string | null }
 type Visa = { id: string; country_id: string; name: string }
 type Pipeline = { id: string; name: string }
 
-export default function SettingsPanel() {
+const launcherApps = [{id:'overview',name:'نظرة عامة'},{id:'cases',name:'VISA'},{id:'documents',name:'الوثائق'},{id:'travel-operations',name:'Travel Operations'},{id:'pipedrive',name:'Pipedrive'},{id:'employees',name:'الموظفون'},{id:'settings',name:'إعدادات النظام'}]
+type SettingsProps = { canManageIcons: boolean; iconOverrides: Record<string,string>; onSaveAppIcon: (appId:string,dataUrl:string|null)=>Promise<void> }
+
+export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIcon}:SettingsProps) {
   const [countries, setCountries] = useState<Country[]>([])
   const [visas, setVisas] = useState<Visa[]>([])
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
@@ -51,6 +54,7 @@ export default function SettingsPanel() {
   return <div>
     <PipedriveSettings />
     <GeminiAISettings />
+    <LauncherIconSettings canManage={canManageIcons} icons={iconOverrides} onSave={onSaveAppIcon}/>
     {notice && <div style={{ ...card, color: '#21865e', background: '#effaf4', fontSize: 11 }}>{notice}</div>}
     {error && <div className="error-banner">{error}</div>}
     <section style={card}>
@@ -249,5 +253,51 @@ function GeminiAISettings() {
     </form>}
     {message&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#effaf4',color:'#21865e',fontSize:11}}>{message}</div>}
     {error&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#fff1f0',color:'#b42318',fontSize:11}}>{error}</div>}
+  </section>
+}
+
+
+function LauncherIconSettings({canManage,icons,onSave}:{canManage:boolean;icons:Record<string,string>;onSave:(id:string,dataUrl:string|null)=>Promise<void>}) {
+  const [busy,setBusy]=useState('')
+  const [message,setMessage]=useState('')
+  const [error,setError]=useState('')
+  async function handleFile(id:string,file?:File) {
+    if(!file)return
+    if(!file.type.startsWith('image/')){setError('يرجى اختيار ملف صورة');return}
+    if(file.size>5*1024*1024){setError('حجم الصورة يجب ألا يتجاوز 5MB');return}
+    setBusy(id);setError('');setMessage('')
+    try {
+      const dataUrl=await new Promise<string>((resolve,reject)=>{
+        const reader=new FileReader()
+        reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'))
+        reader.onload=()=>{
+          const img=new Image()
+          img.onerror=()=>reject(new Error('ملف الصورة غير صالح'))
+          img.onload=()=>{
+            const canvas=document.createElement('canvas');canvas.width=160;canvas.height=160
+            const ctx=canvas.getContext('2d');if(!ctx)return reject(new Error('تعذر معالجة الصورة'))
+            const scale=Math.min(160/img.width,160/img.height);const w=img.width*scale,h=img.height*scale
+            ctx.clearRect(0,0,160,160);ctx.drawImage(img,(160-w)/2,(160-h)/2,w,h)
+            resolve(canvas.toDataURL('image/webp',0.86))
+          }
+          img.src=String(reader.result)
+        }
+        reader.readAsDataURL(file)
+      })
+      await onSave(id,dataUrl);setMessage('تم تحديث الأيقونة بنجاح')
+    } catch(e){setError(e instanceof Error?e.message:'تعذر حفظ الأيقونة')}
+    finally{setBusy('')}
+  }
+  async function reset(id:string){setBusy(id);setError('');setMessage('');try{await onSave(id,null);setMessage('تمت استعادة الأيقونة الافتراضية')}catch(e){setError(e instanceof Error?e.message:'تعذر استعادة الأيقونة')}finally{setBusy('')}}
+  return <section className="launcher-icon-settings">
+    <div className="launcher-icon-settings-heading"><div><h2>أيقونات التطبيقات</h2><p>خصص صورة الأيقونة التي تظهر في شاشة التطبيقات والشريط العلوي</p></div><span>APP LAUNCHER</span></div>
+    {!canManage&&<p className="launcher-icon-permission">تعديل الأيقونات متاح لمدير النظام فقط.</p>}
+    <div className="launcher-icon-settings-grid">{launcherApps.map(app=><div className="launcher-icon-setting" key={app.id}>
+      <div className="launcher-icon-setting-preview">{icons[app.id]?<img src={icons[app.id]} alt=""/>:<span className="launcher-icon-default">{({overview:'◫',cases:'▣',documents:'▤','travel-operations':'✈',pipedrive:'↗',employees:'♙',settings:'⚙'} as Record<string,string>)[app.id]}</span>}</div>
+      <b>{app.name}</b>
+      {canManage&&<div className="launcher-icon-setting-actions"><label className="launcher-icon-upload">{busy===app.id?'جارٍ الحفظ...':'تغيير الصورة'}<input type="file" accept="image/*" disabled={!!busy} onChange={e=>{void handleFile(app.id,e.target.files?.[0]);e.currentTarget.value=''}}/></label>{icons[app.id]&&<button type="button" disabled={!!busy} onClick={()=>void reset(app.id)}>استعادة</button>}</div>}
+    </div>)}</div>
+    {message&&<p className="launcher-icon-message">{message}</p>}{error&&<p className="launcher-icon-error">{error}</p>}
+    <small className="launcher-icon-hint">الصور تُضغط تلقائياً إلى WebP بحجم مناسب قبل حفظها، والحد الأعلى للملف الأصلي 5MB.</small>
   </section>
 }
