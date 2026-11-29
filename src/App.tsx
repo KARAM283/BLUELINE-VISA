@@ -430,6 +430,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
  const [companyError,setCompanyError]=useState('')
  const [companyNotice,setCompanyNotice]=useState('')
  const [pipedriveNotice,setPipedriveNotice]=useState('')
+ const [pipedriveNoticeError,setPipedriveNoticeError]=useState(false)
  const [employees,setEmployees]=useState<EmployeeDisplay[]>([])
  const [employeesLoading,setEmployeesLoading]=useState(false)
  const [employeeFormOpen,setEmployeeFormOpen]=useState(false)
@@ -556,9 +557,13 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
      const {data:pushData,error:pushError}=await client.functions.invoke('pipedrive-integration',{body:{action:'createOrganization',name:companyName.trim(),phone:companyNumber.trim(),address:companyLocation.trim()}})
      if(pushError)throw pushError
      if(pushData?.error)throw new Error(pushData.error)
+     setPipedriveNoticeError(false)
+     setPipedriveNoticeError(false)
      setPipedriveNotice(pushData?.skipped?(isEnglish?'Saved in Blue Line. Connect Pipedrive to enable automatic sync.':'تم الحفظ في Blue Line. اربط Pipedrive لتفعيل الإضافة التلقائية.'):(isEnglish?'Company was also created in Pipedrive.':'تمت إضافة الشركة أيضاً إلى Pipedrive.'))
     }catch(pushErr){
      const detail=pushErr instanceof Error?pushErr.message:(isEnglish?'Unknown Pipedrive error':'خطأ غير معروف في Pipedrive')
+     setPipedriveNoticeError(true)
+     setPipedriveNoticeError(true)
      setPipedriveNotice(isEnglish?'Saved in Blue Line, but Pipedrive sync failed: '+detail:'تم الحفظ في Blue Line لكن تعذرت الإضافة إلى Pipedrive: '+detail)
     }
    }
@@ -838,7 +843,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
       <input className="company-search-input" aria-label="بحث عن شركة" value={companySearch} onChange={e=>setCompanySearch(e.target.value)} placeholder="ابحث باسم الشركة أو رقمها أو موقعها..."/>
       {companySearch&&<button type="button" className="company-search-clear" onClick={()=>setCompanySearch('')} aria-label="مسح البحث"><X size={16}/></button>}
      </div>
-     {companyNotice&&<div className="success-line" style={{marginTop:14}}>{companyNotice}</div>}{pipedriveNotice&&<div className="success-line" style={{marginTop:14}}>{pipedriveNotice}</div>}
+     {companyNotice&&<div className="success-line" style={{marginTop:14}}>{companyNotice}</div>}{pipedriveNotice&&<div className={pipedriveNoticeError?"error-line":"success-line"} style={{marginTop:14}}>{pipedriveNotice}</div>}
      {companyError&&<div className="error-line" style={{marginTop:14}}>{companyError}</div>}
      {companiesLoading?<div className="loading-card" style={{marginTop:20}}>جارٍ تحميل الشركات...</div>:
       filteredCompanies.length?<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(250px,1fr))',gap:18,marginTop:22}}>
