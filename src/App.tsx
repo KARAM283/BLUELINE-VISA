@@ -8,7 +8,7 @@ import type { AppRole, Profile, VisaCase } from './types'
 import SettingsPanel from './SettingsPanel'
 import DocumentsWorkspace from './DocumentsWorkspace'
 import FlightDesk from './FlightDesk'
-import EmployeesPanel from './EmployeesPanel'
+import EmployeesPanel, { EmployeeProfileModal } from './EmployeesPanel'
 import { useLanguage } from './i18n'
 import InstallAppButton from './InstallAppButton'
 import PipedriveWorkspace from './PipedriveWorkspace'
@@ -58,6 +58,7 @@ export default function App() {
   const [showAppLauncher, setShowAppLauncher] = useState(true)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('blue-line-theme') === 'dark')
   const [appIcons, setAppIcons] = useState<Record<string, string>>({})
+  const [showMyProfile, setShowMyProfile] = useState(false)
 
   useEffect(() => {
     localStorage.setItem('blue-line-theme', darkMode ? 'dark' : 'light')
@@ -167,6 +168,19 @@ export default function App() {
     return () => { active = false }
   }, [session])
 
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) return
+    const userId = session.user.id
+    const updatePresence = async () => {
+      const section = view
+      const action = section === 'cases' ? 'متابعة معاملات VISA' : section === 'travel-operations' ? 'عمليات السفر والعملاء والشركات' : section === 'documents' ? 'إدارة الوثائق' : section === 'pipedrive' ? 'إدارة جهات الاتصال' : section === 'employees' ? 'إدارة الموظفين' : section === 'settings' ? 'إعدادات النظام' : 'النظرة العامة'
+      await supabase!.from('employee_presence').upsert({ user_id:userId, is_online:true, last_seen_at:new Date().toISOString(), current_section:section, current_action:action, updated_at:new Date().toISOString() })
+    }
+    void updatePresence()
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void updatePresence() }, 30000)
+    return () => window.clearInterval(timer)
+  }, [session?.user?.id, view])
+
   async function createPipeline(name: string) {
     if (!supabase) throw new Error('Supabase is not configured')
     setError('')
@@ -227,7 +241,7 @@ export default function App() {
       setAuthBusy(false)
     }
   }
-  async function signOut() { await supabase?.auth.signOut() }
+  async function signOut() { if (supabase && session?.user.id) await supabase.from('employee_presence').upsert({user_id:session.user.id,is_online:false,last_seen_at:new Date().toISOString(),updated_at:new Date().toISOString(),current_section:view,current_action:'تم تسجيل الخروج'}); await supabase?.auth.signOut() }
 
   if (!isSupabaseConfigured) return <SetupScreen />
   if (authInitializing) return <main className={`auth-page${darkMode ? " dark-mode" : ""}`}><div className="auth-card"><div className="loading-card">جارٍ التحقق من جلسة الدخول...</div></div></main>
@@ -265,8 +279,9 @@ export default function App() {
             </div>
           })()}
         </div>
-        <div className="top-actions app-top-actions">{themeToggle}<InstallAppButton isEnglish={isEnglish}/><button className="language-toggle" onClick={toggleLanguage} type="button" aria-label="Switch language">{isEnglish ? 'العربية' : 'English'}</button><span className="today">{new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'ar-IQ',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" title={isEnglish ? 'Notifications' : 'الإشعارات'}><Bell size={18}/><i/></button><div className="top-avatar">{displayName.slice(0,1)}</div><button className="icon-btn app-signout" onClick={signOut} title={isEnglish ? 'Sign out' : 'تسجيل الخروج'}><LogOut size={17}/></button></div>
+        <div className="top-actions app-top-actions">{themeToggle}<InstallAppButton isEnglish={isEnglish}/><button className="language-toggle" onClick={toggleLanguage} type="button" aria-label="Switch language">{isEnglish ? 'العربية' : 'English'}</button><span className="today">{new Intl.DateTimeFormat(isEnglish ? 'en-GB' : 'ar-IQ',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" title={isEnglish ? 'Notifications' : 'الإشعارات'}><Bell size={18}/><i/></button><button type="button" className="top-avatar" onClick={()=>setShowMyProfile(true)} title={isEnglish ? "My profile" : "ملفي الشخصي"}>{displayName.slice(0,1)}</button><button className="icon-btn app-signout" onClick={signOut} title={isEnglish ? 'Sign out' : 'تسجيل الخروج'}><LogOut size={17}/></button></div>
       </header>
+      {showMyProfile && <EmployeeProfileModal userId={session.user.id} onClose={()=>setShowMyProfile(false)} isEnglish={isEnglish}/>}
       {showAppLauncher ? <section className="app-launcher-page">
         <div className="app-launcher-heading">
           <div><span className="eyebrow">BLUE LINE / WORKSPACE</span><h1>{isEnglish ? 'Your applications' : 'تطبيقاتك'}</h1><p>{isEnglish ? `Welcome back, ${displayName}. Choose an application to continue.` : `أهلاً بعودتك، ${displayName}. اختر التطبيق الذي تريد العمل عليه.`}</p></div>
