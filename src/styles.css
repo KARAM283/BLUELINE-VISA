@@ -1377,3 +1377,46 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 @media(max-width:1100px){.app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-topbar{padding:0 18px}.app-quick-link{padding:0 8px}.app-quick-link span{display:none}.app-quick-link svg{width:19px;height:19px}}
 @media(max-width:760px){.app-shell .app-topbar{height:auto;min-height:64px;padding:9px 12px;align-items:center;gap:8px}.app-topbar-navigation{gap:8px}.app-launcher-trigger{height:38px;padding:0 10px}.app-launcher-trigger span{display:none}.app-topbar-divider{height:25px}.app-quick-nav{gap:2px}.app-quick-link{min-width:36px;min-height:36px;padding:0 8px}.app-top-actions{gap:6px}.app-top-actions .today,.app-top-actions .app-signout{display:none}.app-top-actions .theme-toggle,.app-top-actions .language-toggle{width:34px;height:34px;min-width:34px;padding:0;font-size:9px}.app-launcher-page{min-height:calc(100vh - 64px);padding:36px 16px 20px}.app-launcher-heading{align-items:flex-start;flex-direction:column;margin-bottom:34px}.app-launcher-user{align-self:stretch}.app-launcher-grid{grid-template-columns:1fr;gap:10px}.app-launcher-card{min-height:102px;padding:15px}.app-launcher-footer{padding-top:45px;flex-wrap:wrap}.app-launcher-footer .brand-logo{max-width:120px;height:35px}}
 @media(max-width:420px){.app-top-actions .language-toggle{display:none}.app-quick-link{min-width:32px;padding:0 6px}.app-launcher-icon{width:48px;height:48px}.app-launcher-card-copy b{font-size:13px}}
+
+
+/* Icon-first application launcher */
+.app-launcher-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:24px;align-items:start}
+.app-launcher-card{min-height:0;aspect-ratio:1/1;padding:16px 10px;border:1px solid transparent;border-radius:22px;background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center;overflow:visible}
+.app-launcher-card:before{display:none}
+.app-launcher-card:hover{transform:translateY(-4px);border-color:transparent;background:rgba(45,112,190,.045);box-shadow:none}
+.app-launcher-icon{width:86px;height:86px;border-radius:25px;background:linear-gradient(145deg,#fafdff,#eaf3ff);color:#1677dc;box-shadow:0 0 0 1px #b8d8ff,0 0 12px #248bff55,0 0 27px #248bff30,inset 0 1px 0 #fff;transition:box-shadow .22s,transform .22s;overflow:hidden}
+.app-launcher-icon svg{width:38px;height:38px;filter:drop-shadow(0 0 5px #238cff55)}
+.app-launcher-icon img{width:100%;height:100%;object-fit:cover}
+.app-launcher-card:hover .app-launcher-icon{transform:scale(1.055);box-shadow:0 0 0 1px #78baff,0 0 18px #248bff88,0 0 36px #248bff55}
+.app-launcher-card-copy{flex:none;width:100%}
+.app-launcher-card-copy b{font-size:13px;font-weight:700;color:#263b56;white-space:normal;overflow-wrap:anywhere}
+.app-quick-custom-icon{width:19px;height:19px;object-fit:cover;border-radius:5px}
+.app-shell.dark-mode .app-launcher-card{background:transparent;border-color:transparent;box-shadow:none}
+.app-shell.dark-mode .app-launcher-card:hover{background:rgba(255,255,255,.035);border-color:transparent;box-shadow:none}
+.app-shell.dark-mode .app-launcher-icon{background:linear-gradient(145deg,#fff,#e8eef7);color:#14283f;box-shadow:0 0 0 1px #fff,0 0 12px #fff9,0 0 29px #fff8,inset 0 1px 0 #fff}
+.app-shell.dark-mode .app-launcher-icon svg{filter:drop-shadow(0 0 5px #fff)}
+.app-shell.dark-mode .app-launcher-card-copy b{color:#edf3fb}
+.launcher-icon-settings{background:var(--panel,#fff);border:1px solid var(--line,#e4eaf2);border-radius:16px;padding:20px;margin:0 0 18px}
+.launcher-icon-settings-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.launcher-icon-settings-heading h2{font-size:15px;margin:0;color:var(--text,#24334a)}
+.launcher-icon-settings-heading p{font-size:11px;margin:5px 0 0;color:var(--muted,#8290a3)}
+.launcher-icon-settings-heading>span{font-size:9px;letter-spacing:1.2px;color:#8b9ab0;font-weight:700}
+.launcher-icon-settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}
+.launcher-icon-setting{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 8px;border:1px solid var(--line,#e4eaf2);border-radius:13px;text-align:center}
+.launcher-icon-setting-preview{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#fafdff,#eaf3ff);color:#1677dc;box-shadow:0 0 12px #248bff35}
+.launcher-icon-setting-preview img{width:100%;height:100%;object-fit:cover}
+.launcher-icon-default{font-size:27px;font-weight:700}
+.launcher-icon-setting>b{font-size:11px;color:var(--text,#24334a)}
+.launcher-icon-setting-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.launcher-icon-upload,.launcher-icon-setting-actions button{font:inherit;font-size:10px;border:1px solid #c9d9ed;background:#edf5ff;color:#245c99;border-radius:7px;padding:7px 9px;cursor:pointer}
+.launcher-icon-upload input{display:none}
+.launcher-icon-setting-actions button{background:transparent;color:#7b8798}
+.launcher-icon-message,.launcher-icon-error,.launcher-icon-hint,.launcher-icon-permission{font-size:11px;margin:12px 0 0;color:#21865e}
+.launcher-icon-error{color:#b42318}
+.launcher-icon-hint,.launcher-icon-permission{display:block;color:#8290a3}
+.app-shell.dark-mode .launcher-icon-settings{background:#121d2c;border-color:#2b3a50}
+.app-shell.dark-mode .launcher-icon-settings-heading h2,.app-shell.dark-mode .launcher-icon-setting>b{color:#edf3fb}
+.app-shell.dark-mode .launcher-icon-settings-heading p{color:#9aabc0}
+.app-shell.dark-mode .launcher-icon-setting{border-color:#2b3a50}
+@media(max-width:760px){.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.app-launcher-card{padding:10px 4px;gap:9px}.app-launcher-icon{width:66px;height:66px;border-radius:19px}.app-launcher-icon svg{width:30px;height:30px}.app-launcher-card-copy b{font-size:11px}.launcher-icon-settings{padding:14px}}
+@media(max-width:420px){.app-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
