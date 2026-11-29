@@ -54,7 +54,8 @@ export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIco
   return <div>
     <PipedriveSettings />
     <GeminiAISettings />
-    <BackupRestorePanel canManage={canManageIcons}/>\n    <LauncherIconSettings canManage={canManageIcons} icons={iconOverrides} onSave={onSaveAppIcon}/>
+    <BackupRestorePanel canManage={canManageIcons}/>
+    <LauncherIconSettings canManage={canManageIcons} icons={iconOverrides} onSave={onSaveAppIcon}/>
     {notice && <div style={{ ...card, color: '#21865e', background: '#effaf4', fontSize: 11 }}>{notice}</div>}
     {error && <div className="error-banner">{error}</div>}
     <section style={card}>
