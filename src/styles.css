@@ -1770,7 +1770,7 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 
 
 /* Workspace-wide search */
-.workspace-global-search{width:min(920px,100%);margin:-24px auto 44px;padding:18px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,var(--panel),var(--surface,var(--panel)));box-shadow:0 14px 38px rgba(0,0,0,.12);position:relative;z-index:2}
+.workspace-global-search{width:min(920px,100%);margin:0 auto 44px;padding:18px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,var(--panel),var(--surface,var(--panel)));box-shadow:0 14px 38px rgba(0,0,0,.12);position:relative;z-index:2}
 .workspace-global-search-heading{display:flex;align-items:center;gap:13px;margin-bottom:14px}
 .workspace-global-search-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--accent-soft,rgba(45,115,210,.14));color:var(--accent,#3985e8);flex-shrink:0}
 .workspace-global-search-heading b{font-size:15px;color:var(--text)}
