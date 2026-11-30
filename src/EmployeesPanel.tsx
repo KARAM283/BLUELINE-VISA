@@ -22,7 +22,6 @@ export default function EmployeesPanel({currentUserId: _currentUserId}:{currentU
   const [editing,setEditing]=useState<EmployeeUser|null>(null)
   const [selected,setSelected]=useState<EmployeeUser|null>(null)
   const [activities,setActivities]=useState<ActivityRow[]>([])
- const [presence,setPresence]=useState<{is_online:boolean;last_seen_at:string|null;current_action:string|null;current_section:string|null}|null>(null)
   const [avatarUrls,setAvatarUrls]=useState<Record<string,string>>({})
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -90,6 +89,7 @@ export function EmployeeProfileModal({userId,onClose,isEnglish=false}:{userId:st
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
  const [activities,setActivities]=useState<ActivityRow[]>([])
+ const [presence,setPresence]=useState<{is_online:boolean;last_seen_at:string|null;current_action:string|null;current_section:string|null}|null>(null)
  useEffect(()=>{let active=true;const load=async()=>{if(!supabase)return;const [p,a]=await Promise.all([supabase.from('profiles').select('full_name,phone,job_title,department,bio,avatar_path').eq('id',userId).single(),supabase.from('employee_activity').select('id,actor_id,responsible_id,entity_type,entity_id,operation,title,details,created_at').or(`actor_id.eq.${userId},responsible_id.eq.${userId}`).order('created_at',{ascending:false}).limit(30)]);if(!active)return;if(p.error)setError(p.error.message);else setProfile(prev=>({...prev,...p.data}));setActivities((a.data??[]) as ActivityRow[]);if(p.data?.avatar_path){const signed=await supabase.storage.from('employee-avatars').createSignedUrl(p.data.avatar_path,3600);if(active)setAvatarUrl(signed.data?.signedUrl||'')}};const loadPresence=async()=>{if(!supabase)return;const {data}=await supabase.from('employee_presence').select('is_online,last_seen_at,current_action,current_section').eq('user_id',userId).maybeSingle();if(active)setPresence(data)};void load();void loadPresence();const timer=window.setInterval(()=>void loadPresence(),15000);return()=>{active=false;window.clearInterval(timer)}},[userId])
  const presenceOnline=Boolean(presence?.is_online&&presence.last_seen_at&&Date.now()-new Date(presence.last_seen_at).getTime()<90000)
  async function save(e:FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setError('');setNotice('');const {error}=await supabase.from('profiles').update({full_name:profile.full_name,phone:profile.phone,job_title:profile.job_title,department:profile.department,bio:profile.bio,updated_at:new Date().toISOString()}).eq('id',userId);if(error)setError(error.message);else setNotice('تم تحديث الملف الشخصي');setBusy(false)}
