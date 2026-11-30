@@ -13,6 +13,7 @@ import EmployeesPanel, { EmployeeProfileModal } from './EmployeesPanel'
 import { useLanguage } from './i18n'
 import InstallAppButton from './InstallAppButton'
 import PipedriveWorkspace from './PipedriveWorkspace'
+import CustomerGlobalSearch from './CustomerGlobalSearch'
 
 const pipelineColors = ['#64748b', '#2563eb', '#8b5cf6', '#d97706', '#059669', '#0d9488', '#be123c']
 const money = (n: number) => new Intl.NumberFormat('en-US').format(n)
@@ -924,6 +925,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
     </div>}
    </> : <>
     <button type="button" className="secondary-btn" onClick={()=>{setCustomerSection(null);setShowCompanyForm(false);setSelectedIndividualCustomer(null);setIndividualCustomerSearch('')}}><ArrowLeft size={15}/> رجوع إلى الأقسام</button>
+    <CustomerGlobalSearch isEnglish={isEnglish}/>
     {customerSection==='companies' ? <>
      <div className="panel-head" style={{marginTop:24,alignItems:'center',gap:16,flexWrap:'wrap'}}>
       <div><h3 style={{fontSize:24}}>الشركات</h3><p style={{color:'var(--muted)',marginTop:6}}>دليل الشركات والمؤسسات المسجلة.</p></div>
