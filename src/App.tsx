@@ -8,6 +8,7 @@ import type { AppRole, Profile, VisaCase } from './types'
 import SettingsPanel from './SettingsPanel'
 import DocumentsWorkspace from './DocumentsWorkspace'
 import FlightDesk from './FlightDesk'
+import FlightSearch from './FlightSearch'
 import EmployeesPanel, { EmployeeProfileModal } from './EmployeesPanel'
 import { useLanguage } from './i18n'
 import InstallAppButton from './InstallAppButton'
@@ -543,6 +544,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
  const apps=[
   {id:'customers',title:'Customers - Organization',description:'إدارة العملاء والشركات والمؤسسات وبيانات التواصل.',icon:<Building2 size={27}/>,code:'CUSTOMERS / ORGANIZATION'},
   {id:'flights',title:'Flights',description:'مساحة إدارة الرحلات ومعلومات الطيران والحجوزات.',icon:<Plane size={27}/>,code:'FLIGHT OPERATIONS'},
+  {id:'flight-search',title:'Flight Search',description:'البحث عن الرحلات ومقارنة الأسعار حسب ميزانية العميل.',icon:<Search size={27}/>,code:'FLIGHT SEARCH / SERPAPI'},
  ]
  const selected=apps.find(app=>app.id===activeApp)
 
@@ -856,6 +858,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
  const filteredCompanies=companies.filter(company=>[company.name,company.company_number,company.location].some(value=>value.toLocaleLowerCase().includes(companySearch.trim().toLocaleLowerCase())))
 
  if(selected?.id==='flights')return <FlightDesk isEnglish={isEnglish} onBack={()=>setActiveApp(null)}/>
+ if(selected?.id==='flight-search')return <FlightSearch isEnglish={isEnglish} onBack={()=>setActiveApp(null)}/>
  if(selected?.id==='customers')return <section className="panel" style={{minHeight:360,padding:32}}>
   <button type="button" className="secondary-btn" onClick={()=>{setActiveApp(null);setCustomerSection(null);setOpenedCompany(null)}}><ArrowLeft size={16}/> Back to Travel Operations</button>
   <div className="panel-head" style={{alignItems:'flex-start',marginTop:28}}>
@@ -1009,7 +1012,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
   </header>
   <div className="app-launcher-section-title">
    <div><h2>{isEnglish?'All applications':'جميع التطبيقات'}</h2><p>{isEnglish?'Select an app to open its workspace':'اختر تطبيقاً لفتح مساحة العمل الخاصة به'}</p></div>
-   <span>2 APPS</span>
+   <span>{apps.length} APPS</span>
   </div>
   <div className="travel-app-grid app-launcher-grid travel-operations-apps">
    {apps.map(app=><button key={app.id} type="button" onClick={()=>setActiveApp(app.id)} className="app-launcher-card travel-app-card">
