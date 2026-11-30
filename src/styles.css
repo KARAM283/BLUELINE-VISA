@@ -1792,3 +1792,16 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .workspace-global-search-empty,.workspace-global-search-foot{padding:12px 4px 2px;color:var(--muted);font-size:11px;text-align:center}
 .workspace-global-search-foot{border-top:1px solid var(--border);margin-top:12px;padding-top:11px}
 @media(max-width:760px){.workspace-global-search{margin:-14px auto 32px;padding:13px}.workspace-global-search-results{grid-template-columns:1fr}.workspace-global-search-heading kbd{display:none}.workspace-global-search-input{height:48px}.workspace-global-search-input input{font-size:11px}}
+
+
+/* Slightly reduce the main launcher brand lockup */
+.app-launcher-watermark img{
+  width:clamp(105px,12.5vw,170px);
+}
+.app-launcher-wordmark{
+  font-size:clamp(21px,2.8vw,42px);
+}
+@media(max-width:760px){
+  .app-launcher-watermark img{width:clamp(64px,13vw,96px)}
+  .app-launcher-wordmark{font-size:clamp(13px,2.7vw,20px)}
+}
