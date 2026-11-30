@@ -8,7 +8,7 @@ type CustomerMatch={id:string;title:string;phone:string|null;passport:string|nul
 type Result={id:string;title:string;subtitle:string;category:string;kind:'customer'|'company'|'document'|'flight';customer?:CustomerMatch[];icon:'visa'|'document'|'flight'|'company'|'person'}
 const iconFor=(kind:Result['icon'])=>kind==='visa'?BriefcaseBusiness:kind==='document'?FileText:kind==='flight'?Plane:kind==='company'?Building2:Users
 const normalize=(v:string|null|undefined)=>String(v||'').toLocaleLowerCase().replace(/[\s\-+()]/g,'').trim()
-const keyFor=(x:CustomerMatch)=>x.phone? 'phone:'+normalize(x.phone):x.passport?'passport:'+normalize(x.passport):'name:'+normalize(x.title)
+const keyFor=(x:CustomerMatch)=>x.passport? 'passport:'+normalize(x.passport):normalize(x.title)?'name:'+normalize(x.title):'phone:'+normalize(x.phone)
 export default function GlobalWorkspaceSearch({isEnglish,onNavigate}:{isEnglish:boolean;onNavigate:(target:Destination,source:CustomerMatch)=>void}) {
  const inputRef=useRef<HTMLInputElement>(null)
  const [query,setQuery]=useState('')
