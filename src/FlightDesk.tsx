@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Check, FileText, LoaderCircle, Plane, Plus, Search, Ticket, Trash2, UploadCloud, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import FlightSearch from './FlightSearch'
 
 type Brand='blue_line'|'ctw'
 type Segment={airline?:string|null;flight_number?:string|null;origin_code?:string|null;origin_city?:string|null;destination_code?:string|null;destination_city?:string|null;departure_date?:string|null;departure_time?:string|null;arrival_date?:string|null;arrival_time?:string|null}
@@ -40,6 +41,7 @@ export default function FlightDesk({isEnglish,onBack}:{isEnglish:boolean;onBack:
  const fileRef=useRef<HTMLInputElement>(null)
  const [form,setForm]=useState({passenger_name:'',ticket_number:'',booking_reference:'',airline:'',origin:'',destination:'',departure_date:'',departure_time:'',arrival_date:'',arrival_time:''})
  const tr=(ar:string,en:string)=>isEnglish?en:ar
+ if(mode==='search')return <FlightSearch isEnglish={isEnglish} onBack={()=>setMode('tickets')}/>
  const ownPipelines=useMemo(()=>pipelines.filter(p=>p.company_key===brand).sort((a,b)=>a.sort_order-b.sort_order),[pipelines,brand])
  const ownTickets=useMemo(()=>tickets.filter(t=>t.company_key===brand),[tickets,brand])
  const filtered=useMemo(()=>ownTickets.filter(t=>[t.passenger_name,t.ticket_number,t.booking_reference,t.airline,t.origin,t.destination].some(v=>v?.toLowerCase().includes(search.toLowerCase()))),[ownTickets,search])
@@ -54,6 +56,7 @@ export default function FlightDesk({isEnglish,onBack}:{isEnglish:boolean;onBack:
  return <section className="flightdesk">
   <div className="flightdesk-topline"><button className="secondary-btn" onClick={onBack}><ArrowLeft size={16}/>{tr('العودة إلى Travel Operations','Back to Travel Operations')}</button><span className="eyebrow">FLIGHT DESK / TICKET OPERATIONS</span></div>
   <div className="flightdesk-heading"><div><span className="eyebrow">{brand==='blue_line'?'BLUE LINE TRAVEL':'CROSS THE WORLD / CTW'}</span><h2>{tr('إدارة تذاكر الطيران','Flight Ticket Desk')}</h2><p>{tr('ارفع ملف التذكرة أو أدخل بياناتها يدوياً، وسيتم ترتيب الرحلة داخل Pipeline.','Upload a ticket or enter it manually. Flight details are organized into pipelines.')}</p></div><div className="flightdesk-heading-icon"><Plane size={28}/></div></div>
+  <div className="flight-search-switch"><button type="button" className="active" onClick={()=>setMode('search')}><Search size={15}/>{tr('البحث عن رحلات','Search Flights')}</button><button type="button" onClick={()=>setMode('tickets')}><Ticket size={15}/>{tr('إدارة التذاكر','Ticket Management')}</button></div>
   <div className="flightdesk-brand-switch"><button className={brand==='blue_line'?'active':''} onClick={()=>{setBrand('blue_line');setSearch('');setError('');setNotice('')}}><span className="brand-switch-mark">BL</span><span><b>BLUE LINE</b><small>Blue Line Travel</small></span><Check/></button><button className={brand==='ctw'?'active':''} onClick={()=>{setBrand('ctw');setSearch('');setError('');setNotice('')}}><span className="brand-switch-mark ctw">CTW</span><span><b>CROSS THE WORLD</b><small>CTW Travel</small></span><Check/></button></div>
   <div className="flightdesk-actions"><div className="flightdesk-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr('بحث بالاسم أو رقم التذكرة أو PNR','Search passenger, ticket number or PNR')}/></div><button className="secondary-btn" onClick={()=>setPipelineOpen(v=>!v)}><Plus size={16}/>{tr('إضافة Pipeline','Add Pipeline')}</button><button className="primary-btn" onClick={()=>setManual(true)}><Plus size={16}/>{tr('إضافة يدوية','Manual Entry')}</button></div>
   {pipelineOpen&&<form className="flightdesk-pipeline-create" onSubmit={addPipeline}><input value={pipelineName} onChange={e=>setPipelineName(e.target.value)} placeholder={tr('اسم الـ Pipeline','Pipeline name')}/><button className="primary-btn" disabled={busy||!pipelineName.trim()}>{tr('إضافة','Add')}</button></form>}
