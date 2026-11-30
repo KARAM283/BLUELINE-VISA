@@ -61,7 +61,8 @@ export default function App() {
   const [showAppLauncher, setShowAppLauncher] = useState(true)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('blue-line-theme') === 'dark')
   const [appIcons, setAppIcons] = useState<Record<string, string>>({})
-  const [showMyProfile, setShowMyProfile] = useState(false)\n  const [globalCustomerTarget,setGlobalCustomerTarget] = useState<{source:'visa'|'employee'|'individual';id:string}|null>(null)
+  const [showMyProfile, setShowMyProfile] = useState(false)
+  const [globalCustomerTarget,setGlobalCustomerTarget] = useState<{source:'visa'|'employee'|'individual';id:string}|null>(null)
 
   useEffect(() => {
     localStorage.setItem('blue-line-theme', darkMode ? 'dark' : 'light')
