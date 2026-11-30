@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Search, X, LoaderCircle, BriefcaseBusiness, FileText, Plane, Building2, Users, ContactRound, ArrowUpRight } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -7,12 +7,14 @@ type Result = { id:string; title:string; subtitle:string; category:string; view:
 const iconFor=(kind:Result['icon'])=>kind==='visa'?BriefcaseBusiness:kind==='document'?FileText:kind==='flight'?Plane:kind==='company'?Building2:kind==='person'?Users:ContactRound
 
 export default function GlobalWorkspaceSearch({isEnglish,onNavigate,onOpenCase}:{isEnglish:boolean;onNavigate:(view:AppView,caseId?:string)=>void}) {
+ const inputRef=useRef<HTMLInputElement>(null)
  const [query,setQuery]=useState('')
  const [results,setResults]=useState<Result[]>([])
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [searched,setSearched]=useState(false)
  const tr=(ar:string,en:string)=>isEnglish?en:ar
+ useEffect(()=>{const shortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();inputRef.current?.focus()}};window.addEventListener('keydown',shortcut);return()=>window.removeEventListener('keydown',shortcut)},[])
 
  useEffect(()=>{
   const term=query.trim()
@@ -61,7 +63,7 @@ export default function GlobalWorkspaceSearch({isEnglish,onNavigate,onOpenCase}:
  const open=(item:Result)=>{onNavigate(item.view,item.caseId);setQuery('');setResults([]);setSearched(false)}
  return <section className="workspace-global-search" role="search">
   <div className="workspace-global-search-heading"><span className="workspace-global-search-icon"><Search size={21}/></span><div><b>{tr('البحث الشامل في النظام','Search the entire workspace')}</b><p>{tr('ابحث عن أي معلومة داخل التطبيقات والملفات والعملاء والشركات والرحلات.','Find information across apps, files, customers, companies and flights.')}</p></div><kbd>⌘ K</kbd></div>
-  <div className="workspace-global-search-input"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('ابحث بالاسم، الهاتف، رقم الجواز، المعاملة، المستند، التذكرة أو PNR...','Search names, phone, passport, case, document, ticket or PNR...')} aria-label={tr('البحث الشامل','Global search')}/>{loading&&<LoaderCircle size={18} className="spin"/>}{query&&<button type="button" onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div>
+  <div className="workspace-global-search-input"><Search size={19}/><input ref={inputRef} value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('ابحث بالاسم، الهاتف، رقم الجواز، المعاملة، المستند، التذكرة أو PNR...','Search names, phone, passport, case, document, ticket or PNR...')} aria-label={tr('البحث الشامل','Global search')}/>{loading&&<LoaderCircle size={18} className="spin"/>}{query&&<button type="button" onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div>
   {query.trim().length===1&&<small className="workspace-global-search-hint">{tr('اكتب حرفين على الأقل لبدء البحث.','Enter at least 2 characters to search.')}</small>}
   {error&&<div className="error-line">{error}</div>}
   {results.length>0&&<div className="workspace-global-search-results">{results.map(item=>{const Icon=iconFor(item.icon);return <button key={item.icon+item.id} type="button" className="workspace-global-search-result" onClick={()=>open(item)}><span className="workspace-global-search-result-icon"><Icon size={18}/></span><span className="workspace-global-search-result-copy"><b>{item.title}</b><small>{item.category}{item.subtitle?' · '+item.subtitle:''}</small></span><ArrowUpRight size={16}/></button>})}</div>}
