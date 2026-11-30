@@ -14,6 +14,7 @@ import { useLanguage } from './i18n'
 import InstallAppButton from './InstallAppButton'
 import PipedriveWorkspace from './PipedriveWorkspace'
 import CustomerGlobalSearch from './CustomerGlobalSearch'
+import GlobalWorkspaceSearch from './GlobalWorkspaceSearch'
 
 const pipelineColors = ['#64748b', '#2563eb', '#8b5cf6', '#d97706', '#059669', '#0d9488', '#be123c']
 const money = (n: number) => new Intl.NumberFormat('en-US').format(n)
@@ -289,6 +290,7 @@ export default function App() {
           <div><span className="eyebrow">BLUE LINE / WORKSPACE</span><h1>{isEnglish ? 'Your applications' : 'تطبيقاتك'}</h1><p>{isEnglish ? `Welcome back, ${displayName}. Choose an application to continue.` : `أهلاً بعودتك، ${displayName}. اختر التطبيق الذي تريد العمل عليه.`}</p></div>
           <div className="app-launcher-user"><div className="avatar">{displayName.slice(0,1)}</div><div><b>{displayName}</b><small>{role==='admin'?'مدير النظام':role==='manager'?'مدير':role==='visa_creator'?'منشئ معاملات Visa':'موظف'}</small></div><button type="button" onClick={signOut} aria-label={isEnglish ? 'Sign out' : 'تسجيل الخروج'}><LogOut size={17}/></button></div>
         </div>
+        <GlobalWorkspaceSearch isEnglish={isEnglish} onNavigate={(target,caseId)=>{setView(target);setShowAppLauncher(false);if(target==='cases'&&caseId){const found=cases.find(item=>item.id===caseId);if(found)setSelectedCase(found)}}} onOpenCase={(item)=>{setSelectedCase(item);setView('cases');setShowAppLauncher(false)}}/>
         <div className="app-launcher-section-title"><div><h2>{isEnglish ? 'All applications' : 'جميع التطبيقات'}</h2><p>{isEnglish ? 'Select an app to open its workspace' : 'اختر أحد التطبيقات لفتح مساحة العمل الخاصة به'}</p></div><span>{appItems.length} {isEnglish ? 'APPS' : 'تطبيقات'}</span></div>
         <div className="app-launcher-grid">
           {appItems.map((item,index) => <button key={item.view} type="button" className={`app-launcher-card app-launcher-tone-${index % 6}`} onClick={() => { setView(item.view); setShowAppLauncher(false) }}>
