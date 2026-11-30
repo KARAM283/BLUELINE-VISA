@@ -16,7 +16,7 @@ const allowed=new Set(['application/pdf','image/jpeg','image/png','image/webp','
 const sourceLabel=(type:Customer['source_type'])=>type==='visa_case'?'VISA':type==='company_employee'?'موظف شركة':'عميل مستقل'
 const folderLabel=(folder:VaultFile['folder'])=>folder==='passports'?'جوازات السفر':'مستندات أخرى'
 
-export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];userId:string}) {
+export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases:VisaCase[];userId:string;initialCustomer?:{source:'visa'|'employee'|'individual';id:string}|null}) {
  const [tab,setTab]=useState<Tab>('customers')
  const [customers,setCustomers]=useState<Customer[]>([])
  const [files,setFiles]=useState<VaultFile[]>([])
@@ -65,7 +65,7 @@ export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];user
    }))
    const hydrated=rawFiles.map(f=>({...f,signed_url:urls.get(f.storage_bucket+'|'+f.storage_path)||null}))
    setCustomers(rows);setFiles(hydrated);setActivity((activityResult.data??[]) as ActivityRow[])
-   if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
+   if(initialCustomer){const fresh=rows.find(c=>c.source_type===(initialCustomer.source==='visa'?'visa_case':initialCustomer.source==='employee'?'company_employee':'individual_customer')&&c.source_id===initialCustomer.id);if(fresh){setSelected(fresh);setTab('customers');setFolder('passports')}}else if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
   }catch(e){setError(errorText(e,'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015 و0016.'))}
   finally{setLoading(false)}
  }
@@ -96,7 +96,7 @@ export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];user
   }
  }
 
- useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(errorText(e,'تعذر مزامنة العملاء'));setLoading(false)}}})();return()=>{active=false}},[cases.length])
+ useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(errorText(e,'تعذر مزامنة العملاء'));setLoading(false)}}})();return()=>{active=false}},[cases.length,initialCustomer?.source,initialCustomer?.id])
 
  async function refresh(){if(!supabase)return;setBusy(true);try{await syncCustomers();await loadAll()}catch(e){setError(errorText(e,'فشل التحديث'))}finally{setBusy(false)}}
 
