@@ -1,107 +1,178 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, FileText, UploadCloud, RefreshCw, AlertCircle, CheckCircle2, Clock3 } from 'lucide-react'
+import { Activity, AlertCircle, ArrowDownToLine, File, FileImage, FilePlus2, Folder, FolderOpen, RefreshCw, Search, ShieldCheck, Trash2, UploadCloud, Users, X, Pencil, Check } from 'lucide-react'
 import type { VisaCase } from './types'
 import { supabase } from './lib/supabase'
 
-type Requirement = { id: string; document_type_id: string; is_required: boolean; instructions: string | null }
-type DocumentType = { id: string; name: string; description: string | null }
-type CaseDocument = { id: string; document_type_id: string | null; storage_path: string; original_filename: string; mime_type: string | null; uploaded_at: string; review_status: 'pending' | 'approved' | 'rejected'; review_note: string | null }
+type Customer = { id:string; source_type:'visa_case'|'company_employee'|'individual_customer'; source_id:string; full_name:string; phone:string|null; company_name:string|null; created_at:string }
+type VaultFile = { id:string; customer_id:string; folder:'passports'|'other_documents'; file_name:string; storage_bucket:string; storage_path:string; mime_type:string|null; file_size:number|null; family_member_name:string|null; source_app:string; uploaded_by:string|null; created_at:string; signed_url?:string|null }
+type ActivityRow = { id:number; customer_id:string|null; file_id:string|null; action:string; details:Record<string,unknown>; created_at:string; actor_id:string|null }
+type Tab = 'customers'|'activity'
+const MAX_SIZE=20*1024*1024
+const allowed=new Set(['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+const sourceLabel=(type:Customer['source_type'])=>type==='visa_case'?'VISA':type==='company_employee'?'موظف شركة':'عميل مستقل'
+const folderLabel=(folder:VaultFile['folder'])=>folder==='passports'?'جوازات السفر':'مستندات أخرى'
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024
-const ALLOWED_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];userId:string}) {
+ const [tab,setTab]=useState<Tab>('customers')
+ const [customers,setCustomers]=useState<Customer[]>([])
+ const [files,setFiles]=useState<VaultFile[]>([])
+ const [activity,setActivity]=useState<ActivityRow[]>([])
+ const [selected,setSelected]=useState<Customer|null>(null)
+ const [folder,setFolder]=useState<VaultFile['folder']>('passports')
+ const [search,setSearch]=useState('')
+ const [loading,setLoading]=useState(true)
+ const [busy,setBusy]=useState(false)
+ const [error,setError]=useState('')
+ const [notice,setNotice]=useState('')
+ const [familyMember,setFamilyMember]=useState('')
+ const [editing,setEditing]=useState<VaultFile|null>(null)
+ const [editName,setEditName]=useState('')
+ const [editFolder,setEditFolder]=useState<VaultFile['folder']>('passports')
 
-export default function DocumentsWorkspace({ cases, userId }: { cases: VisaCase[]; userId: string }) {
-  const [caseId, setCaseId] = useState(cases[0]?.id ?? '')
-  const [requirements, setRequirements] = useState<Requirement[]>([])
-  const [types, setTypes] = useState<DocumentType[]>([])
-  const [documents, setDocuments] = useState<CaseDocument[]>([])
-  const [loading, setLoading] = useState(false)
-  const [busyId, setBusyId] = useState('')
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+ const filtered=useMemo(()=>customers.filter(c=>(c.full_name+' '+(c.phone||'')+' '+(c.company_name||'')).toLowerCase().includes(search.toLowerCase())),[customers,search])
+ const selectedFiles=useMemo(()=>files.filter(f=>f.customer_id===selected?.id&&f.folder===folder),[files,selected,folder])
 
-  const selectedCase = useMemo(() => cases.find(item => item.id === caseId), [cases, caseId])
-  const typeById = useMemo(() => new Map(types.map(item => [item.id, item])), [types])
+ async function logAction(customerId:string|null,fileId:string|null,action:string,details:Record<string,unknown>={}) {
+  if(!supabase)return
+  const {error}=await supabase.from('document_activity').insert({customer_id:customerId,file_id:fileId,actor_id:userId,action,details})
+  if(error)console.warn('Document activity log:',error.message)
+ }
 
-  async function loadDocuments() {
-    if (!supabase || !selectedCase) { setRequirements([]); setTypes([]); setDocuments([]); return }
-    setLoading(true); setError(''); setNotice('')
-    const [reqResult, typeResult, docResult] = await Promise.all([
-      supabase.from('document_requirements').select('id,document_type_id,is_required,instructions').eq('visa_type_id', selectedCase.visa_type_id),
-      supabase.from('document_types').select('id,name,description').order('name'),
-      supabase.from('case_documents').select('id,document_type_id,storage_path,original_filename,mime_type,uploaded_at,review_status,review_note').eq('case_id', selectedCase.id).order('uploaded_at', { ascending: false })
-    ])
-    const failure = reqResult.error || typeResult.error || docResult.error
-    if (failure) setError(failure.message)
-    setRequirements(reqResult.data ?? [])
-    setTypes(typeResult.data ?? [])
-    setDocuments((docResult.data ?? []) as CaseDocument[])
-    setLoading(false)
+ async function loadAll() {
+  if(!supabase)return
+  setLoading(true);setError('')
+  try {
+   const [customerResult,fileResult,activityResult]=await Promise.all([
+    supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at').order('full_name'),
+    supabase.from('document_files').select('id,customer_id,folder,file_name,storage_bucket,storage_path,mime_type,file_size,family_member_name,source_app,uploaded_by,created_at').order('created_at',{ascending:false}),
+    supabase.from('document_activity').select('id,customer_id,file_id,action,details,created_at,actor_id').order('created_at',{ascending:false}).limit(100)
+   ])
+   if(customerResult.error)throw customerResult.error
+   if(fileResult.error)throw fileResult.error
+   if(activityResult.error)throw activityResult.error
+   const rows=(customerResult.data??[]) as Customer[]
+   const rawFiles=(fileResult.data??[]) as VaultFile[]
+   const grouped=new Map<string,string[]>()
+   for(const f of rawFiles){const arr=grouped.get(f.storage_bucket)||[];arr.push(f.storage_path);grouped.set(f.storage_bucket,arr)}
+   const urls=new Map<string,string>()
+   await Promise.all([...grouped.entries()].map(async([bucket,paths])=>{
+    const signed=await supabase!.storage.from(bucket).createSignedUrls(paths,3600)
+    for(const item of signed.data??[])if(item.signedUrl)urls.set(bucket+'|'+item.path,item.signedUrl)
+   }))
+   const hydrated=rawFiles.map(f=>({...f,signed_url:urls.get(f.storage_bucket+'|'+f.storage_path)||null}))
+   setCustomers(rows);setFiles(hydrated);setActivity((activityResult.data??[]) as ActivityRow[])
+   if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
+  }catch(e){setError(e instanceof Error?e.message:'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015.')}
+  finally{setLoading(false)}
+ }
+
+ // Keep the customer directory in step with the three customer sources.
+ async function syncCustomers() {
+  if(!supabase)return
+  const client=supabase
+  const [employeeResult,individualResult]=await Promise.all([
+   client.from('company_employees').select('id,full_name,phone,company_id'),
+   client.from('individual_customers').select('id,full_name,phone')
+  ])
+  if(employeeResult.error)throw employeeResult.error
+  if(individualResult.error)throw individualResult.error
+  const employees=employeeResult.data??[]
+  const companyIds=[...new Set(employees.map(x=>x.company_id).filter(Boolean))]
+  const companyResult=companyIds.length?await client.from('companies').select('id,name').in('id',companyIds):{data:[],error:null}
+  if(companyResult.error)throw companyResult.error
+  const companyMap=new Map((companyResult.data??[]).map(x=>[x.id,x.name]))
+  const entries=[
+   ...cases.map(c=>({source_type:'visa_case',source_id:c.id,full_name:c.customer_full_name||'عميل VISA',phone:c.customer_phone||null,company_name:null})),
+   ...employees.map(e=>({source_type:'company_employee',source_id:e.id,full_name:e.full_name||'موظف',phone:e.phone||null,company_name:companyMap.get(e.company_id)||null})),
+   ...(individualResult.data??[]).map(c=>({source_type:'individual_customer',source_id:c.id,full_name:c.full_name||'عميل مستقل',phone:c.phone||null,company_name:null}))
+  ]
+  for(let i=0;i<entries.length;i+=100){
+   const {error}=await client.from('document_customers').upsert(entries.slice(i,i+100),{onConflict:'source_type,source_id'})
+   if(error)throw error
   }
+ }
 
-  useEffect(() => { void loadDocuments() }, [caseId, cases.length])
+ useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(e instanceof Error?e.message:'تعذر مزامنة العملاء');setLoading(false)}}})();return()=>{active=false}},[cases.length])
 
-  async function uploadDocument(requirement: Requirement, file?: File) {
-    if (!supabase || !selectedCase || !file) return
-    setError(''); setNotice('')
-    if (file.size > MAX_FILE_SIZE) { setError('حجم الملف يتجاوز الحد المسموح (20 MB).'); return }
-    if (!ALLOWED_TYPES.has(file.type)) { setError('نوع الملف غير مدعوم. ارفع PDF أو صورة أو ملف Word/Excel.'); return }
-    const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '').slice(-100) || 'document'
-    const path = `${selectedCase.id}/${crypto.randomUUID()}-${safeName}`
-    setBusyId(requirement.id)
-    const { error: storageError } = await supabase.storage.from('visa-case-documents').upload(path, file, { contentType: file.type, upsert: false })
-    if (storageError) { setError(storageError.message); setBusyId(''); return }
-    const { error: metadataError } = await supabase.from('case_documents').insert({
-      case_id: selectedCase.id,
-      document_type_id: requirement.document_type_id,
-      storage_path: path,
-      original_filename: file.name,
-      mime_type: file.type || null,
-      uploaded_by: userId
-    })
-    if (metadataError) {
-      await supabase.storage.from('visa-case-documents').remove([path])
-      setError(`تم رفع الملف لكن تعذر تسجيله في المعاملة: ${metadataError.message}`)
-    } else {
-      setNotice(`تم رفع «${file.name}» بنجاح.`)
-      await loadDocuments()
-    }
-    setBusyId('')
-  }
+ async function refresh(){if(!supabase)return;setBusy(true);try{await syncCustomers();await loadAll()}catch(e){setError(e instanceof Error?e.message:'فشل التحديث')}finally{setBusy(false)}}
 
-  async function downloadDocument(doc: CaseDocument) {
-    if (!supabase) return
-    setError('')
-    const newTab = window.open('about:blank', '_blank')
-    const { data, error: signedError } = await supabase.storage.from('visa-case-documents').createSignedUrl(doc.storage_path, 60)
-    if (signedError || !data?.signedUrl) { newTab?.close(); setError(signedError?.message || 'تعذر إنشاء رابط التنزيل.'); return }
-    if (newTab) newTab.location.href = data.signedUrl
-    else window.location.href = data.signedUrl
-  }
+ async function uploadFiles(list:FileList|null) {
+  if(!supabase||!selected||!list?.length)return
+  setError('');setNotice('')
+  const chosen=Array.from(list)
+  for(const file of chosen)if(file.size>MAX_SIZE||(!allowed.has(file.type)&&!file.type.startsWith('image/'))){setError('الملف '+file.name+' غير مدعوم أو يتجاوز 20 MB.');return}
+  setBusy(true)
+  const uploaded:string[]=[]
+  try{
+   for(const file of chosen){
+    const safe=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^\.+/,'').slice(-100)||'document'
+    const path=selected.id+'/'+folder+'/'+crypto.randomUUID()+'-'+safe
+    const {error:upError}=await supabase.storage.from('workspace-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false})
+    if(upError)throw upError
+    uploaded.push(path)
+    const {data,error:metaError}=await supabase.from('document_files').insert({customer_id:selected.id,folder,file_name:file.name,storage_bucket:'workspace-documents',storage_path:path,mime_type:file.type||null,file_size:file.size,family_member_name:folder==='passports'?(familyMember.trim()||null):null,source_app:'Documents',uploaded_by:userId}).select('id').single()
+    if(metaError)throw metaError
+    await logAction(selected.id,data.id,'upload',{file_name:file.name,folder,family_member_name:familyMember.trim()||null})
+   }
+   setNotice('تم رفع '+chosen.length+' ملف بنجاح.')
+   setFamilyMember('')
+   await loadAll()
+  }catch(e){setError(e instanceof Error?e.message:'فشل رفع الملف')}
+  finally{setBusy(false)}
+ }
 
-  if (!cases.length) return <section className="panel"><div className="empty-state"><FileText size={26}/><b>لا توجد معاملات بعد</b><span>أنشئ معاملة أولاً حتى تتمكن من إرفاق وثائقها.</span></div></section>
+ async function downloadFile(file:VaultFile){
+  if(!supabase)return
+  const result=await supabase.storage.from(file.storage_bucket).createSignedUrl(file.storage_path,120)
+  if(result.error||!result.data?.signedUrl){setError(result.error?.message||'تعذر فتح الملف');return}
+  window.open(result.data.signedUrl,'_blank','noopener,noreferrer')
+  await logAction(file.customer_id,file.id,'download',{file_name:file.file_name})
+ }
 
-  return <section className="panel documents-panel">
-    <div className="panel-head documents-heading"><div><h2>وثائق المعاملة</h2><p>الملفات محفوظة في مخزن خاص ولا تُعرض بروابط عامة.</p></div><button className="secondary-btn" onClick={() => void loadDocuments()} disabled={loading}><RefreshCw size={15}/> تحديث</button></div>
-    <label className="document-case-select">اختر المعاملة
-      <select value={caseId} onChange={event => setCaseId(event.target.value)}>
-        {cases.map(item => <option key={item.id} value={item.id}>{item.case_number || 'بدون رقم'} — {item.customer_full_name}</option>)}
-      </select>
-    </label>
-    {selectedCase && <div className="document-case-summary"><b>{selectedCase.customer_full_name}</b><span>{selectedCase.case_number || 'رقم المعاملة غير متوفر'}</span><span>{documents.length} ملف مرفوع</span></div>}
-    {error && <div className="error-line document-message"><AlertCircle size={15}/>{error}</div>}
-    {notice && <div className="success-line document-message"><CheckCircle2 size={15}/>{notice}</div>}
-    {loading ? <div className="loading-card">جارٍ تحميل الوثائق...</div> : requirements.length ? <div className="requirements-list">
-      {requirements.map(requirement => {
-        const docType = typeById.get(requirement.document_type_id)
-        const files = documents.filter(doc => doc.document_type_id === requirement.document_type_id)
-        return <article className="requirement-card" key={requirement.id}>
-          <div className="requirement-info"><div className="requirement-icon"><FileText size={18}/></div><div><b>{docType?.name || 'نوع مستند غير معروف'}</b><small>{requirement.is_required ? 'مطلوب' : 'اختياري'}{requirement.instructions ? ` · ${requirement.instructions}` : ''}</small></div><span className={files.length ? 'document-state uploaded' : 'document-state missing'}>{files.length ? 'مرفوع' : 'بانتظار الرفع'}</span></div>
-          {files.map(doc => <div className="uploaded-document" key={doc.id}><div><b>{doc.original_filename}</b><small><Clock3 size={12}/> {new Intl.DateTimeFormat('en-GB').format(new Date(doc.uploaded_at))} · {doc.review_status === 'approved' ? 'مقبول' : doc.review_status === 'rejected' ? 'مرفوض' : 'بانتظار المراجعة'}</small>{doc.review_note && <small>{doc.review_note}</small>}</div><button className="document-download" onClick={() => void downloadDocument(doc)} title="تنزيل الملف"><Download size={16}/></button></div>)}
-          <label className="upload-control"><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" disabled={busyId === requirement.id} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadDocument(requirement, file); event.currentTarget.value = '' }}/> <UploadCloud size={16}/>{busyId === requirement.id ? 'جارٍ الرفع...' : files.length ? 'رفع نسخة جديدة' : 'رفع المستند'}</label>
-        </article>
-      })}
-    </div> : <div className="empty-state documents-empty"><FileText size={25}/><b>ماكو متطلبات وثائق معرفة لهذا النوع</b><span>أضف أنواع المستندات ومتطلباتها من إعدادات النظام، وبعدها راح تظهر هنا تلقائياً.</span></div>}
-    <div className="document-footnote">الحد الأعلى للملف الواحد 20 MB. الأنواع المدعومة: PDF، الصور، Word وExcel.</div>
-  </section>
+ async function saveEdit(){
+  if(!supabase||!editing||!editName.trim())return
+  setBusy(true);setError('')
+  const {error}=await supabase.from('document_files').update({file_name:editName.trim(),folder:editFolder,updated_at:new Date().toISOString()}).eq('id',editing.id)
+  if(error)setError(error.message)
+  else{await logAction(editing.customer_id,editing.id,'edit',{file_name:editName.trim(),folder:editFolder});setEditing(null);await loadAll()}
+  setBusy(false)
+ }
+
+ async function deleteFile(file:VaultFile){
+  if(!supabase||!window.confirm('حذف الملف «'+file.file_name+'» نهائياً؟'))return
+  setBusy(true);setError('')
+  const removed=await supabase.storage.from(file.storage_bucket).remove([file.storage_path])
+  if(removed.error){setError(removed.error.message);setBusy(false);return}
+  const result=await supabase.from('document_files').delete().eq('id',file.id)
+  if(result.error)setError(result.error.message)
+  else{await logAction(file.customer_id,file.id,'delete',{file_name:file.file_name,folder:file.folder});await loadAll()}
+  setBusy(false)
+ }
+
+ const customerName=(id:string|null)=>customers.find(c=>c.id===id)?.full_name||'عميل غير معروف'
+ const actionLabel=(action:string)=>({upload:'رفع ملف',edit:'تعديل ملف',delete:'حذف ملف',download:'تنزيل ملف'}[action]||action)
+ if(!supabase)return <section className="panel"><div className="empty-state"><AlertCircle/><b>Supabase غير متصل</b></div></section>
+
+ return <section className="panel documents-panel central-documents">
+  <div className="panel-head documents-heading"><div><span className="eyebrow">BLUE LINE / DOCUMENT CENTER</span><h2>مركز الوثائق</h2><p>ملف موحد لكل عميل، مع حفظ الملفات في مخزن خاص وسجل لجميع العمليات.</p></div><button className="secondary-btn" onClick={()=>void refresh()} disabled={busy||loading}><RefreshCw size={15}/> تحديث</button></div>
+  <div className="documents-tabs"><button className={tab==='customers'?'active':''} onClick={()=>setTab('customers')}><Users size={16}/> ملفات العملاء <span>{customers.length}</span></button><button className={tab==='activity'?'active':''} onClick={()=>setTab('activity')}><Activity size={16}/> آخر النشاطات</button></div>
+  {error&&<div className="error-line document-message"><AlertCircle size={15}/>{error}</div>}
+  {notice&&<div className="success-line document-message">{notice}</div>}
+  {loading?<div className="loading-card">جارٍ تحميل ملفات العملاء والوثائق...</div>:tab==='activity'?<div className="documents-activity-list">{activity.length?activity.map(item=><article key={item.id}><span className="documents-activity-icon"><Activity size={17}/></span><div><b>{actionLabel(item.action)}</b><p>{customerName(item.customer_id)}{item.details?.file_name?' · '+String(item.details.file_name):''}</p><small>{new Intl.DateTimeFormat('ar-IQ',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.created_at))}</small></div></article>):<div className="empty-state"><Activity/><b>لا توجد نشاطات مسجلة بعد</b></div>}</div>:<div className="documents-layout">
+   <aside className="documents-customer-list"><div className="documents-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن اسم العميل أو الهاتف..."/></div><div className="documents-customer-count">{filtered.length} ملف عميل</div>
+    {filtered.map(customer=><button key={customer.id} className={'documents-customer-row '+(selected?.id===customer.id?'active':'')} onClick={()=>{setSelected(customer);setFolder('passports')}}><span className="documents-customer-avatar">{customer.full_name.trim().charAt(0).toUpperCase()}</span><span><b>{customer.full_name}</b><small>{sourceLabel(customer.source_type)}{customer.company_name?' · '+customer.company_name:''}{customer.phone?' · '+customer.phone:''}</small></span></button>)}
+    {!filtered.length&&<div className="empty-state"><Users/><b>ماكو عملاء مطابقين</b></div>}
+   </aside>
+   <div className="documents-customer-detail">
+    {selected?<><div className="documents-profile-head"><div><span className="eyebrow">{sourceLabel(selected.source_type)}</span><h3>{selected.full_name}</h3><p>{[selected.company_name,selected.phone].filter(Boolean).join(' · ')||'بيانات العميل'}</p></div><span className="documents-private-tag"><ShieldCheck size={14}/> ملفات خاصة</span></div>
+     <div className="documents-folder-tabs"><button className={folder==='passports'?'active':''} onClick={()=>setFolder('passports')}><FolderOpen size={17}/> جوازات السفر <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='passports').length}</small></button><button className={folder==='other_documents'?'active':''} onClick={()=>setFolder('other_documents')}><Folder size={17}/> مستندات أخرى <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='other_documents').length}</small></button></div>
+     {folder==='passports'&&<label className="documents-family-field">اسم صاحب الجواز (اختياري، لدعم جوازات أفراد العائلة)<input value={familyMember} onChange={e=>setFamilyMember(e.target.value)} placeholder="مثلاً: أحمد محمد"/></label>}
+     <label className="documents-upload-zone"><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" disabled={busy} onChange={e=>{void uploadFiles(e.target.files);e.currentTarget.value=''}}/><UploadCloud size={24}/><b>{busy?'جارٍ تنفيذ العملية...':'اضغط لاختيار الملفات أو اسحبها هنا'}</b><small>PDF، الصور، Word وExcel · حتى 20 MB للملف الواحد</small></label>
+     <div className="documents-files-head"><b>{folderLabel(folder)}</b><span>{selectedFiles.length} ملف</span></div>
+     {selectedFiles.length?<div className="documents-file-grid">{selectedFiles.map(file=><article key={file.id} className="documents-file-card"><div className="documents-file-icon">{file.mime_type?.startsWith('image/')?<FileImage size={23}/>:<File size={23}/>}</div><div className="documents-file-copy"><b title={file.file_name}>{file.file_name}</b><small>{file.family_member_name?'صاحب الجواز: '+file.family_member_name+' · ':''}{file.source_app} · {file.file_size?Math.max(1,Math.round(file.file_size/1024))+' KB':'—'}</small><small>{new Intl.DateTimeFormat('en-GB').format(new Date(file.created_at))}</small></div><div className="documents-file-actions"><button title="فتح / تنزيل" onClick={()=>void downloadFile(file)}><ArrowDownToLine size={16}/></button><button title="تعديل" onClick={()=>{setEditing(file);setEditName(file.file_name);setEditFolder(file.folder)}}><Pencil size={15}/></button><button title="حذف" onClick={()=>void deleteFile(file)}><Trash2 size={15}/></button></div></article>)}</div>:<div className="empty-state documents-empty"><Folder/><b>هذا المجلد فارغ</b><span>ارفع الملفات حتى تنحفظ داخل ملف العميل.</span></div>}
+    </>:<div className="empty-state documents-empty"><Users size={28}/><b>اختر ملف عميل</b><span>تظهر هنا ملفات عملاء VISA وموظفي الشركات والعملاء المستقلين.</span></div>}
+   </div>
+  </div>}
+  {editing&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setEditing(null)}}><section className="modal-card documents-edit-modal"><div className="modal-head"><div><span className="eyebrow">EDIT DOCUMENT</span><h2>تعديل بيانات الملف</h2></div><button className="icon-btn" onClick={()=>setEditing(null)}><X size={18}/></button></div><label>اسم الملف<input value={editName} onChange={e=>setEditName(e.target.value)}/></label><label>المجلد<select value={editFolder} onChange={e=>setEditFolder(e.target.value as VaultFile['folder'])}><option value="passports">جوازات السفر</option><option value="other_documents">مستندات أخرى</option></select></label><div className="modal-actions"><button className="secondary-btn" onClick={()=>setEditing(null)}>إلغاء</button><button className="primary-btn" onClick={()=>void saveEdit()} disabled={busy||!editName.trim()}><Check size={15}/> حفظ</button></div></section></div>}
+ </section>
 }
