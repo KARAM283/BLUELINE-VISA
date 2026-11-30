@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Search, UserRound, Building2, FileText, Phone, Mail, CalendarDays, X, ExternalLink, LoaderCircle } from 'lucide-react'
+import { Search, UserRound, Building2, FileText, X, ExternalLink, LoaderCircle } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Match = { id:string; kind:'individual'|'company_employee'|'pipedrive'; name:string; phone:string|null; passport:string|null; company:string|null; email?:string|null; source:any }
@@ -48,7 +48,8 @@ export default function CustomerGlobalSearch({isEnglish}:{isEnglish:boolean}) {
  },[query,isEnglish])
 
  async function openMatch(match:Match){
-  if(!supabase)return
+  const client=supabase
+  if(!client)return
   setSelected(null);setDetailLoading(true);setError('')
   try{
    if(match.kind==='pipedrive'){
@@ -59,33 +60,33 @@ export default function CustomerGlobalSearch({isEnglish}:{isEnglish:boolean}) {
    const key=match.kind==='individual'?'customer_id':'employee_id'
    const attachmentTable=match.kind==='individual'?'individual_customer_attachments':'company_employee_attachments'
    const [recordResult,attachmentResult]=await Promise.all([
-    supabase.from(table).select('*').eq('id',match.id).single(),
-    supabase.from(attachmentTable).select('*').eq(key,match.id).order('created_at',{ascending:false})
+    client.from(table).select('*').eq('id',match.id).single(),
+    client.from(attachmentTable).select('*').eq(key,match.id).order('created_at',{ascending:false})
    ])
    if(recordResult.error)throw recordResult.error
    if(attachmentResult.error)throw attachmentResult.error
    const record=recordResult.data
    let companyName:string|null=null
    if(match.kind==='company_employee'&&record.company_id){
-    const company=await supabase.from('companies').select('name').eq('id',record.company_id).maybeSingle()
+    const company=await client.from('companies').select('name').eq('id',record.company_id).maybeSingle()
     companyName=company.data?.name??match.company
    }
    const paths=[record.passport_path,...(attachmentResult.data??[]).map((x:any)=>x.file_path)].filter((x):x is string=>Boolean(x))
-   const signed=paths.length?await supabase.storage.from('employee-passports').createSignedUrls(paths,3600):{data:[]}
+   const signed=paths.length?await client.storage.from('employee-passports').createSignedUrls(paths,3600):{data:[]}
    const urlMap=new Map((signed.data??[]).map(x=>[x.path,x.signedUrl]))
    const attachments:{name:string;url:string;type:string}[]=[]
    if(record.passport_path&&urlMap.get(record.passport_path))attachments.push({name:label('جواز السفر','Passport'),url:urlMap.get(record.passport_path)!,type:'passport'})
    for(const item of attachmentResult.data??[]){const url=urlMap.get(item.file_path);if(url)attachments.push({name:item.file_name,url,type:item.mime_type||'file'})}
    const phone=record.phone
-   const casesQuery=supabase.from('visa_cases').select('id,case_number,customer_full_name,customer_phone,date_of_birth,expire_date,status,created_at').order('created_at',{ascending:false}).limit(50)
+   const casesQuery=client.from('visa_cases').select('id,case_number,customer_full_name,customer_phone,date_of_birth,expire_date,status,created_at').order('created_at',{ascending:false}).limit(50)
    const caseResult=phone?await casesQuery.eq('customer_phone',phone):await casesQuery.ilike('customer_full_name',record.full_name)
    if(caseResult.error)throw caseResult.error
    const cases=caseResult.data??[]
    const caseIds=cases.map(x=>x.id)
-   const docs=caseIds.length?await supabase.from('case_documents').select('id,case_id,storage_path,original_filename,mime_type,uploaded_at').in('case_id',caseIds).order('uploaded_at',{ascending:false}):{data:[],error:null}
+   const docs=caseIds.length?await client.from('case_documents').select('id,case_id,storage_path,original_filename,mime_type,uploaded_at').in('case_id',caseIds).order('uploaded_at',{ascending:false}):{data:[],error:null}
    if(docs.error)throw docs.error
    if(docs.data?.length){
-    const signedCases=await Promise.all(docs.data.map(async(doc:any)=>{const result=await supabase.storage.from('visa-case-documents').createSignedUrl(doc.storage_path,3600);return result.data?.signedUrl?{name:doc.original_filename,url:result.data.signedUrl,type:doc.mime_type||'file',caseId:doc.case_id}:null}))
+    const signedCases=await Promise.all(docs.data.map(async(doc:any)=>{const result=await client.storage.from('visa-case-documents').createSignedUrl(doc.storage_path,3600);return result.data?.signedUrl?{name:doc.original_filename,url:result.data.signedUrl,type:doc.mime_type||'file',caseId:doc.case_id}:null}))
     for(const item of signedCases)if(item)attachments.push(item)
    }
    setSelected({match,record,companyName,attachments,cases})
