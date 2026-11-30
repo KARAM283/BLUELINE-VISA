@@ -8,6 +8,10 @@ type VaultFile = { id:string; customer_id:string; folder:'passports'|'other_docu
 type ActivityRow = { id:number; customer_id:string|null; file_id:string|null; action:string; details:Record<string,unknown>; created_at:string; actor_id:string|null }
 type Tab = 'customers'|'activity'
 const MAX_SIZE=20*1024*1024
+const errorText=(value:unknown,fallback:string)=>{
+ if(value&&typeof value==='object'&&'message' in value){const e=value as {message?:unknown;code?:unknown;details?:unknown;hint?:unknown};return [e.message,e.code?'('+String(e.code)+')':'',e.details,e.hint].filter(Boolean).map(String).join(' · ')||fallback}
+ return value instanceof Error?value.message:fallback
+}
 const allowed=new Set(['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
 const sourceLabel=(type:Customer['source_type'])=>type==='visa_case'?'VISA':type==='company_employee'?'موظف شركة':'عميل مستقل'
 const folderLabel=(folder:VaultFile['folder'])=>folder==='passports'?'جوازات السفر':'مستندات أخرى'
@@ -62,7 +66,7 @@ export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];user
    const hydrated=rawFiles.map(f=>({...f,signed_url:urls.get(f.storage_bucket+'|'+f.storage_path)||null}))
    setCustomers(rows);setFiles(hydrated);setActivity((activityResult.data??[]) as ActivityRow[])
    if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
-  }catch(e){setError(e instanceof Error?e.message:'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015.')}
+  }catch(e){setError(errorText(e,'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015 و0016.'))}
   finally{setLoading(false)}
  }
 
@@ -92,9 +96,9 @@ export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];user
   }
  }
 
- useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(e instanceof Error?e.message:'تعذر مزامنة العملاء');setLoading(false)}}})();return()=>{active=false}},[cases.length])
+ useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(errorText(e,'تعذر مزامنة العملاء'));setLoading(false)}}})();return()=>{active=false}},[cases.length])
 
- async function refresh(){if(!supabase)return;setBusy(true);try{await syncCustomers();await loadAll()}catch(e){setError(e instanceof Error?e.message:'فشل التحديث')}finally{setBusy(false)}}
+ async function refresh(){if(!supabase)return;setBusy(true);try{await syncCustomers();await loadAll()}catch(e){setError(errorText(e,'فشل التحديث'))}finally{setBusy(false)}}
 
  async function uploadFiles(list:FileList|null) {
   if(!supabase||!selected||!list?.length)return
@@ -117,7 +121,7 @@ export default function DocumentsWorkspace({cases,userId}:{cases:VisaCase[];user
    setNotice('تم رفع '+chosen.length+' ملف بنجاح.')
    setFamilyMember('')
    await loadAll()
-  }catch(e){setError(e instanceof Error?e.message:'فشل رفع الملف')}
+  }catch(e){setError(errorText(e,'فشل رفع الملف'))}
   finally{setBusy(false)}
  }
 
