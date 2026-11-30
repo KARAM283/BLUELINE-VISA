@@ -33,7 +33,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
  const [editName,setEditName]=useState('')
  const [editFolder,setEditFolder]=useState<VaultFile['folder']>('passports')
 
- const filtered=useMemo(()=>customers.filter(c=>(c.full_name+' '+(c.phone||'')+' '+(c.company_name||'')).toLowerCase().includes(search.toLowerCase())),[customers,search])
+ const filtered=useMemo(()=>customers.filter(c=>(!initialCustomer||(c.source_type===(initialCustomer.source==='visa'?'visa_case':initialCustomer.source==='employee'?'company_employee':'individual_customer')&&c.source_id===initialCustomer.id))&&(c.full_name+' '+(c.phone||'')+' '+(c.company_name||'')).toLowerCase().includes(search.toLowerCase())),[customers,search,initialCustomer?.source,initialCustomer?.id])
  const selectedFiles=useMemo(()=>files.filter(f=>f.customer_id===selected?.id&&f.folder===folder),[files,selected,folder])
 
  async function logAction(customerId:string|null,fileId:string|null,action:string,details:Record<string,unknown>={}) {
