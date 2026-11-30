@@ -48,7 +48,7 @@ grant select,insert on public.document_activity to authenticated;
 drop policy if exists "workspace document customers access" on public.document_customers;
 create policy "workspace document customers access" on public.document_customers for all to authenticated using(auth.uid() is not null) with check(auth.uid() is not null);
 drop policy if exists "workspace document files access" on public.document_files;
-create policy "workspace document files access" on public.document_files for all to authenticated using(auth.uid() is not null) with check(uploaded_by=auth.uid() or public.can_manage_cases());
+create policy "workspace document files access" on public.document_files for all to authenticated using(auth.uid() is not null) with check(auth.uid() is not null);
 drop policy if exists "workspace document activity read" on public.document_activity;
 create policy "workspace document activity read" on public.document_activity for select to authenticated using(auth.uid() is not null);
 drop policy if exists "workspace document activity insert" on public.document_activity;
