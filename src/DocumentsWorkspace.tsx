@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, AlertCircle, ArrowDownToLine, File, FileImage, FilePlus2, Folder, FolderOpen, RefreshCw, Search, ShieldCheck, Trash2, UploadCloud, Users, X, Pencil, Check } from 'lucide-react'
+import { Activity, AlertCircle, ArrowDownToLine, File, FileImage, Folder, FolderOpen, RefreshCw, Search, ShieldCheck, Trash2, UploadCloud, Users, X, Pencil, Check } from 'lucide-react'
 import type { VisaCase } from './types'
 import { supabase } from './lib/supabase'
 
