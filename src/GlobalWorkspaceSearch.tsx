@@ -6,7 +6,7 @@ type AppView = 'overview'|'cases'|'documents'|'travel-operations'|'employees'|'s
 type Result = { id:string; title:string; subtitle:string; category:string; view:AppView; caseId?:string; icon:'visa'|'document'|'flight'|'company'|'person'|'contact' }
 const iconFor=(kind:Result['icon'])=>kind==='visa'?BriefcaseBusiness:kind==='document'?FileText:kind==='flight'?Plane:kind==='company'?Building2:kind==='person'?Users:ContactRound
 
-export default function GlobalWorkspaceSearch({isEnglish,onNavigate,onOpenCase}:{isEnglish:boolean;onNavigate:(view:AppView,caseId?:string)=>void}) {
+export default function GlobalWorkspaceSearch({isEnglish,onNavigate}:{isEnglish:boolean;onNavigate:(view:AppView,caseId?:string)=>void}) {
  const inputRef=useRef<HTMLInputElement>(null)
  const [query,setQuery]=useState('')
  const [results,setResults]=useState<Result[]>([])
