@@ -866,6 +866,7 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
    <div><span className="eyebrow">CUSTOMERS / ORGANIZATION</span><h2 style={{fontSize:28,marginTop:10}}>Customers - Organization</h2><p style={{marginTop:8}}>إدارة الشركات والعملاء الأفراد خارج الشركات.</p></div>
    <div className="metric-icon tone-blue"><Building2 size={27}/></div>
   </div>
+  <CustomerGlobalSearch isEnglish={isEnglish}/>
   {customerSection ? <div className="panel" style={{marginTop:28,padding:24,minHeight:180}}>
    {openedCompany ? <>
     <button type="button" className="secondary-btn" onClick={()=>{setOpenedCompany(null);setEmployees([]);setEmployeeFormOpen(false);setEmployeesSectionOpen(false);setEmployeeError('')}}><ArrowLeft size={15}/> رجوع إلى الشركات</button>
@@ -925,7 +926,6 @@ function TravelOperationsWorkspace({isEnglish}:{isEnglish:boolean}){
     </div>}
    </> : <>
     <button type="button" className="secondary-btn" onClick={()=>{setCustomerSection(null);setShowCompanyForm(false);setSelectedIndividualCustomer(null);setIndividualCustomerSearch('')}}><ArrowLeft size={15}/> رجوع إلى الأقسام</button>
-    <CustomerGlobalSearch isEnglish={isEnglish}/>
     {customerSection==='companies' ? <>
      <div className="panel-head" style={{marginTop:24,alignItems:'center',gap:16,flexWrap:'wrap'}}>
       <div><h3 style={{fontSize:24}}>الشركات</h3><p style={{color:'var(--muted)',marginTop:6}}>دليل الشركات والمؤسسات المسجلة.</p></div>
