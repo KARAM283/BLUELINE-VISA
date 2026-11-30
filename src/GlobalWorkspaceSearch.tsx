@@ -3,7 +3,6 @@ import { Search, X, LoaderCircle, BriefcaseBusiness, FileText, Plane, Building2,
 import { supabase } from './lib/supabase'
 
 type Destination='documents'|'visa'|'customers'
-type AppView='overview'|'cases'|'documents'|'travel-operations'|'employees'|'settings'|'pipedrive'
 type CustomerMatch={id:string;title:string;phone:string|null;passport:string|null;source:'visa'|'employee'|'individual';company:string|null;caseId?:string;employeeId?:string;individualId?:string}
 type Result={id:string;title:string;subtitle:string;category:string;kind:'customer'|'company'|'document'|'flight';customer?:CustomerMatch[];icon:'visa'|'document'|'flight'|'company'|'person'}
 const iconFor=(kind:Result['icon'])=>kind==='visa'?BriefcaseBusiness:kind==='document'?FileText:kind==='flight'?Plane:kind==='company'?Building2:Users
