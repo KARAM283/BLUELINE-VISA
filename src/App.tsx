@@ -286,12 +286,7 @@ export default function App() {
       </header>
       {showMyProfile && <EmployeeProfileModal userId={session.user.id} onClose={()=>setShowMyProfile(false)} isEnglish={isEnglish}/>}
       {showAppLauncher ? <section className="app-launcher-page">
-        <div className="app-launcher-heading">
-          <div><span className="eyebrow">BLUE LINE / WORKSPACE</span><h1>{isEnglish ? 'Your applications' : 'تطبيقاتك'}</h1><p>{isEnglish ? `Welcome back, ${displayName}. Choose an application to continue.` : `أهلاً بعودتك، ${displayName}. اختر التطبيق الذي تريد العمل عليه.`}</p></div>
-          <div className="app-launcher-user"><div className="avatar">{displayName.slice(0,1)}</div><div><b>{displayName}</b><small>{role==='admin'?'مدير النظام':role==='manager'?'مدير':role==='visa_creator'?'منشئ معاملات Visa':'موظف'}</small></div><button type="button" onClick={signOut} aria-label={isEnglish ? 'Sign out' : 'تسجيل الخروج'}><LogOut size={17}/></button></div>
-        </div>
         <GlobalWorkspaceSearch isEnglish={isEnglish} onNavigate={(target,caseId)=>{setView(target);setShowAppLauncher(false);if(target==='cases'&&caseId){const found=cases.find(item=>item.id===caseId);if(found)setSelectedCase(found)}}}/>
-        <div className="app-launcher-section-title"><div><h2>{isEnglish ? 'All applications' : 'جميع التطبيقات'}</h2><p>{isEnglish ? 'Select an app to open its workspace' : 'اختر أحد التطبيقات لفتح مساحة العمل الخاصة به'}</p></div><span>{appItems.length} {isEnglish ? 'APPS' : 'تطبيقات'}</span></div>
         <div className="app-launcher-grid">
           {appItems.map((item,index) => <button key={item.view} type="button" className={`app-launcher-card app-launcher-tone-${index % 6}`} onClick={() => { setView(item.view); setShowAppLauncher(false) }}>
             <span className="app-launcher-icon">{appIcons[item.view] ? <img src={appIcons[item.view]} alt=""/> : item.icon}</span><span className="app-launcher-card-copy"><b>{item.label}</b></span>
