@@ -93,23 +93,35 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   if(error)console.warn('Document activity log:',error.message)
  }
 
- async function loadAll() {
+ async function loadCustomerFiles(customerId:string) {
   if(!supabase)return
-  setLoading(true);setError('')
+  const {data,error}=await supabase.from('document_files')
+   .select('id,customer_id,folder,file_name,storage_bucket,storage_path,mime_type,file_size,family_member_name,source_app,uploaded_by,created_at')
+   .eq('customer_id',customerId).order('created_at',{ascending:false}).limit(300)
+  if(error){setError(error.message);return}
+  setFiles((data??[]) as VaultFile[])
+ }
+
+ async function loadAll(silent=false) {
+  if(!supabase)return
+  if(!silent)setLoading(true)
+  setError('')
   try {
-   const [customerResult,fileResult]=await Promise.all([
-    supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at').order('full_name').limit(1000),
-    supabase.from('document_files').select('id,customer_id,folder,file_name,storage_bucket,storage_path,mime_type,file_size,family_member_name,source_app,uploaded_by,created_at').order('created_at',{ascending:false}).limit(1000)
-   ])
-   if(customerResult.error)throw customerResult.error
-   if(fileResult.error)throw fileResult.error
-   const rows=(customerResult.data??[]) as Customer[]
-   const rawFiles=(fileResult.data??[]) as VaultFile[]
-   // Signed URLs are created only when a file is opened, never for the whole vault.
-   setCustomers(rows);setFiles(rawFiles)
-   if(initialCustomer){const fresh=rows.find(c=>c.source_type===(initialCustomer.source==='visa'?'visa_case':initialCustomer.source==='employee'?'company_employee':'individual_customer')&&c.source_id===initialCustomer.id);if(fresh){setSelected(fresh);setTab('customers');setFolder('passports')}}else if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
+   const {data,error}=await supabase.from('document_customers')
+    .select('id,source_type,source_id,full_name,phone,company_name,created_at')
+    .order('full_name').limit(1000)
+   if(error)throw error
+   const rows=(data??[]) as Customer[]
+   setCustomers(rows)
+   let target:Customer|null=null
+   if(initialCustomer){
+    target=rows.find(c=>c.source_type===(initialCustomer.source==='visa'?'visa_case':initialCustomer.source==='employee'?'company_employee':'individual_customer')&&c.source_id===initialCustomer.id)??null
+    if(target){setSelected(target);setTab('customers');setFolder('passports')}
+   }else if(selected)target=rows.find(c=>c.id===selected.id)??null
+   if(target){setSelected(target);await loadCustomerFiles(target.id)}
+   else if(!selected)setFiles([])
   }catch(e){setError(errorText(e,'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015 و0016.'))}
-  finally{setLoading(false)}
+  finally{if(!silent)setLoading(false)}
  }
 
  // Keep the customer directory in step with the three customer sources.
@@ -138,7 +150,12 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   }
  }
 
- useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(errorText(e,'تعذر مزامنة العملاء'));setLoading(false)}}})();return()=>{active=false}},[cases.length,initialCustomer?.source,initialCustomer?.id])
+ useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{
+  await loadAll()
+  if(!active)return
+  try{await syncCustomers();if(active)await loadAll(true)}
+  catch(e){if(active)setError(errorText(e,'تعذر مزامنة العملاء'))}
+ })();return()=>{active=false}},[cases.length,initialCustomer?.source,initialCustomer?.id])
 
  useEffect(()=>{if(!supabase||tab!=='activity')return;let active=true;void supabase.from('document_activity').select('id,customer_id,file_id,action,details,created_at,actor_id').order('created_at',{ascending:false}).limit(100).then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setActivity((data??[]) as ActivityRow[])});return()=>{active=false}},[tab])
 
@@ -164,7 +181,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
    }
    setNotice('تم رفع '+chosen.length+' ملف بنجاح.')
    setFamilyMember('')
-   await loadAll()
+   await loadCustomerFiles(selected.id)
   }catch(e){setError(errorText(e,'فشل رفع الملف'))}
   finally{setBusy(false)}
  }
@@ -182,7 +199,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   setBusy(true);setError('')
   const {error}=await supabase.from('document_files').update({file_name:editName.trim(),folder:editFolder,updated_at:new Date().toISOString()}).eq('id',editing.id)
   if(error)setError(error.message)
-  else{await logAction(editing.customer_id,editing.id,'edit',{file_name:editName.trim(),folder:editFolder});setEditing(null);await loadAll()}
+  else{await logAction(editing.customer_id,editing.id,'edit',{file_name:editName.trim(),folder:editFolder});setEditing(null);await loadCustomerFiles(editing.customer_id)}
   setBusy(false)
  }
 
@@ -193,7 +210,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   if(removed.error){setError(removed.error.message);setBusy(false);return}
   const result=await supabase.from('document_files').delete().eq('id',file.id)
   if(result.error)setError(result.error.message)
-  else{await logAction(file.customer_id,file.id,'delete',{file_name:file.file_name,folder:file.folder});await loadAll()}
+  else{await logAction(file.customer_id,file.id,'delete',{file_name:file.file_name,folder:file.folder});await loadCustomerFiles(file.customer_id)}
   setBusy(false)
  }
 
@@ -208,7 +225,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   {notice&&<div className="success-line document-message">{notice}</div>}
   {loading?<div className="loading-card">جارٍ تحميل ملفات العملاء والوثائق...</div>:tab==='activity'?<div className="documents-activity-list">{activity.length?activity.map(item=><article key={item.id}><span className="documents-activity-icon"><Activity size={17}/></span><div><b>{actionLabel(item.action)}</b><p>{customerName(item.customer_id)}{item.details?.file_name?' · '+String(item.details.file_name):''}</p><small>{new Intl.DateTimeFormat('ar-IQ',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.created_at))}</small></div></article>):<div className="empty-state"><Activity/><b>لا توجد نشاطات مسجلة بعد</b></div>}</div>:<div className="documents-layout">
    <aside className="documents-customer-list"><div className="documents-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن اسم العميل أو الهاتف..."/></div><div className="documents-customer-count">{filtered.length} ملف عميل</div>
-    {filtered.map(customer=><button key={customer.id} className={'documents-customer-row '+(selected?.id===customer.id?'active':'')} onClick={()=>{setSelected(customer);setFolder('passports')}}><span className="documents-customer-avatar">{customer.full_name.trim().charAt(0).toUpperCase()}</span><span><b>{customer.full_name}</b><small>{sourceLabel(customer.source_type)}{customer.company_name?' · '+customer.company_name:''}{customer.phone?' · '+customer.phone:''}</small></span></button>)}
+    {filtered.map(customer=><button key={customer.id} className={'documents-customer-row '+(selected?.id===customer.id?'active':'')} onClick={()=>{setSelected(customer);setFolder('passports');void loadCustomerFiles(customer.id)}}><span className="documents-customer-avatar">{customer.full_name.trim().charAt(0).toUpperCase()}</span><span><b>{customer.full_name}</b><small>{sourceLabel(customer.source_type)}{customer.company_name?' · '+customer.company_name:''}{customer.phone?' · '+customer.phone:''}</small></span></button>)}
     {!filtered.length&&<div className="empty-state"><Users/><b>ماكو عملاء مطابقين</b></div>}
    </aside>
    <div className="documents-customer-detail">
