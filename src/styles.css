@@ -1964,3 +1964,32 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
  .documents-file-grid{grid-template-columns:1fr!important}
  .documents-file-card{padding:11px!important}
 }
+
+
+/* Center the primary navigation controls in the upper bar */
+.app-shell .app-topbar{position:sticky;justify-content:center}
+.app-shell .app-topbar-navigation{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  flex:0 1 auto;
+  width:max-content;
+  max-width:calc(100% - 440px);
+  justify-content:center;
+}
+.app-shell .app-quick-nav{justify-content:center}
+.app-shell .app-top-actions{margin-left:auto;flex:none}
+@media(max-width:760px){
+  .app-shell .app-topbar{justify-content:space-between}
+  .app-shell .app-topbar-navigation{
+    position:static;
+    left:auto;
+    transform:none;
+    flex:1 1 auto;
+    width:auto;
+    max-width:none;
+    justify-content:center;
+  }
+  .app-shell .app-quick-nav{justify-content:center}
+  .app-shell .app-top-actions{margin-left:0}
+}
