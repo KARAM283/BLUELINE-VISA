@@ -256,13 +256,13 @@ function PipedriveSettings() {
   return <section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:8}}>
       <div style={{width:40,height:40,borderRadius:11,background:'#e8f1ff',color:'#2864b4',display:'grid',placeItems:'center'}}><Link2 size={21}/></div>
-      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Pipedrive CRM · ربط النظام</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>Connect Blue Line Visa to your company's Pipedrive account</p></div>
+      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Pipedrive CRM · System Connection</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>Connect Blue Line Visa to your company's Pipedrive account</p></div>
       <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:connected?'#eaf8f0':'#fff4e8',color:connected?'#21865e':'#b7791f'}}>{loading?'Checking...':connected?'Connected':'Not connected'}</span>
     </div>
     {loading ? <p style={{fontSize:11,color:'#778399'}}>Loading connection settings...</p> : <>
       {connected && <div style={{padding:12,borderRadius:9,background:'#f3f7fc',marginTop:13,marginBottom:13,fontSize:11,color:'#42536b'}}>
         <strong>{companyName || 'Pipedrive'}</strong>{companyDomain ? <span> · {companyDomain}</span> : null}
-        <p style={{margin:'5px 0 0',color:'#718096'}}>تم التحقق من الحساب وحفظ مفتاح API بأمان على السيرفر.</p>
+        <p style={{margin:'5px 0 0',color:'#718096'}}>Account verified and the API key is securely stored on the server.</p>
       </div>}
       <form onSubmit={save} style={{display:'grid',gap:12,marginTop:14}}>
         <label style={{display:'grid',gap:6,fontSize:11,color:'#526176'}}>Pipedrive API Token
@@ -271,9 +271,9 @@ function PipedriveSettings() {
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           <button type="button" style={{...btn,background:'#eef2f8',color:'#34445d'}} disabled={busy||(!apiToken.trim()&&!configured)} onClick={()=>void test()}><ShieldCheck size={14}/>{busy?'Checking...':'Test connection'}</button>
           <button style={btn} disabled={busy||(!apiToken.trim()&&!configured)}><Link2 size={14}/>{busy?'Saving...':'Save and connect account'}</button>
-          {configured && <button type="button" style={{...btn,background:'#fff1f0',color:'#b42318'}} disabled={busy} onClick={()=>void disconnect()}><Unplug size={14}/>فصل الحساب</button>}
+          {configured && <button type="button" style={{...btn,background:'#fff1f0',color:'#b42318'}} disabled={busy} onClick={()=>void disconnect()}><Unplug size={14}/>Disconnect Account</button>}
         </div>
-        <span style={{fontSize:10,color:'#8793a5',display:'inline-flex',alignItems:'center',gap:5}}><ShieldCheck size={13}/> مفتاح Pipedrive لا يُرسل إلى المتصفح ولا يُتاح للموظفين.</span>
+        <span style={{fontSize:10,color:'#8793a5',display:'inline-flex',alignItems:'center',gap:5}}><ShieldCheck size={13}/> The Pipedrive key is never sent to the browser or exposed to employees.</span>
       </form>
     </>}
     {message&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#effaf4',color:'#21865e',fontSize:11}}>{message}</div>}
@@ -321,7 +321,7 @@ function GeminiAISettings() {
   return <section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:8}}>
       <div style={{width:40,height:40,borderRadius:11,background:'#f0edff',color:'#6c63ff',display:'grid',placeItems:'center'}}><Bot size={21}/></div>
-      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Gemini AI · إعدادات الذكاء الاصطناعي</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>Manage the API key and passport recognition model</p></div>
+      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Gemini AI · AI Settings</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>Manage the API key and passport recognition model</p></div>
       <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:configured?'#eaf8f0':'#fff4e8',color:configured?'#21865e':'#b7791f'}}>{configured?'Connected':'Not configured'}</span>
     </div>
     {loading?<p style={{fontSize:11,color:'#778399'}}>Loading Gemini settings...</p>:<form onSubmit={save} style={{display:'grid',gap:12,marginTop:16}}>
@@ -380,14 +380,14 @@ function LauncherIconSettings({canManage,icons,onSave}:{canManage:boolean;icons:
   }
   async function reset(id:string){setBusy(id);setError('');setMessage('');try{await onSave(id,null);setMessage('Default app icon restored')}catch(e){setError(e instanceof Error?e.message:'Could not restore app icon')}finally{setBusy('')}}
   return <section className="launcher-icon-settings">
-    <div className="launcher-icon-settings-heading"><div><h2>أيقونات التطبيقات</h2><p>خصص صورة الأيقونة التي تظهر في شاشة التطبيقات والشريط العلوي</p></div><span>APP LAUNCHER</span></div>
-    {!canManage&&<p className="launcher-icon-permission">تعديل الأيقونات متاح لمدير النظام فقط.</p>}
+    <div className="launcher-icon-settings-heading"><div><h2>App Icons</h2><p>Customize the icon displayed in the app launcher and top bar.</p></div><span>APP LAUNCHER</span></div>
+    {!canManage&&<p className="launcher-icon-permission">Only administrators can edit app icons.</p>}
     <div className="launcher-icon-settings-grid">{launcherApps.map(app=><div className="launcher-icon-setting" key={app.id}>
       <div className="launcher-icon-setting-preview">{icons[app.id]?<img src={icons[app.id]} alt=""/>:<span className="launcher-icon-default">{({overview:'◫',cases:'▣',documents:'▤','travel-operations':'✈',pipedrive:'↗',employees:'♙',settings:'⚙'} as Record<string,string>)[app.id]}</span>}</div>
       <b>{app.name}</b>
       {canManage&&<div className="launcher-icon-setting-actions"><label className="launcher-icon-upload">{busy===app.id?'Saving...':'Change photo'}<input type="file" accept="image/*" disabled={!!busy} onChange={e=>{void handleFile(app.id,e.target.files?.[0]);e.currentTarget.value=''}}/></label>{icons[app.id]&&<button type="button" disabled={!!busy} onClick={()=>void reset(app.id)}>استعادة</button>}</div>}
     </div>)}</div>
     {message&&<p className="launcher-icon-message">{message}</p>}{error&&<p className="launcher-icon-error">{error}</p>}
-    <small className="launcher-icon-hint">الصور تُضغط تلقائياً إلى WebP بحجم مناسب قبل حفظها، والحد الأعلى للملف الأصلي 5MB.</small>
+    <small className="launcher-icon-hint">الصور تُضغط تلقائياً إلى WebP بحجم مناسب قبل حفظها، والحد الأعلى للfile الأصلي 5MB.</small>
   </section>
 }
