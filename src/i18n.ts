@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 export type Language = 'ar' | 'en'
 
@@ -417,74 +417,59 @@ const translations: Record<string, string> = Object.fromEntries([
   ['مستخدم', 'User'],
 ])
 
-const englishToArabic: Record<string, string> = Object.fromEntries(
-  Object.entries(translations)
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([ar, en]) => [en, ar])
-)
-
-function replaceDictionary(value: string, dictionary: Record<string, string>) {
+function translateUiText(value: string) {
   let result = value
-  for (const [source, target] of Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length)) {
-    if (source) result = result.replaceAll(source, target)
+  const entries = Object.entries(translations).sort((a, b) => b[0].length - a[0].length)
+  for (const [arabic, english] of entries) {
+    if (arabic) result = result.replaceAll(arabic, english)
   }
   return result
 }
 
-function translate(value: string) {
-  return replaceDictionary(value, translations)
-}
-
-function translateToArabic(value: string) {
-  return replaceDictionary(value, englishToArabic)
-}
-
+/** English-only UI compatibility pass. Editable values are never translated. */
 export function useLanguage() {
-  const [language, setLanguage] = useState<Language>(() => {
-    try { return localStorage.getItem('blueline-language') === 'en' ? 'en' : 'ar' } catch { return 'ar' }
-  })
-  const isEnglish = language === 'en'
-
   useEffect(() => {
     const root = document.documentElement
-    root.lang = language
-    root.dir = isEnglish ? 'ltr' : 'rtl'
-    try { localStorage.setItem('blueline-language', language) } catch { /* storage may be unavailable */ }
-
+    root.lang = 'en'
+    root.dir = 'ltr'
     const originalText = new WeakMap<Text, { source: string; rendered: string }>()
     const originalAttrs = new WeakMap<Element, Map<string, { source: string; rendered: string }>>()
-    const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+
     const scan = () => {
-      textWalker.currentNode = document.body
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       let node: Node | null
-      while ((node = textWalker.nextNode())) {
+      while ((node = walker.nextNode())) {
         const text = node as Text
+        if (text.parentElement?.closest('input,textarea,[contenteditable="true"],[data-user-content]')) continue
         const current = text.data
         let record = originalText.get(text)
         if (!record || current !== record.rendered) record = { source: current, rendered: current }
-        const rendered = isEnglish ? translate(record.source) : translateToArabic(record.source)
+        const rendered = translateUiText(record.source)
         if (current !== rendered) text.data = rendered
         originalText.set(text, { source: record.source, rendered })
       }
+
       document.querySelectorAll<HTMLElement>('[placeholder],[title],[aria-label]').forEach(element => {
+        if (element.matches('input,textarea,[contenteditable="true"],[data-user-content]')) return
         const records = originalAttrs.get(element) ?? new Map()
-        for (const attr of ['placeholder','title','aria-label']) {
+        for (const attr of ['placeholder', 'title', 'aria-label']) {
           const current = element.getAttribute(attr)
           if (current === null) continue
           let record = records.get(attr)
           if (!record || current !== record.rendered) record = { source: current, rendered: current }
-          const rendered = isEnglish ? translate(record.source) : record.source
+          const rendered = translateUiText(record.source)
           if (current !== rendered) element.setAttribute(attr, rendered)
           records.set(attr, { source: record.source, rendered })
         }
         originalAttrs.set(element, records)
       })
     }
-    scan()
-    const observer = new MutationObserver(() => scan())
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder','title','aria-label'] })
-    return () => observer.disconnect()
-  }, [language, isEnglish])
 
-  return { language, isEnglish, toggleLanguage: () => setLanguage(current => current === 'ar' ? 'en' : 'ar') }
+    scan()
+    const observer = new MutationObserver(scan)
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] })
+    return () => observer.disconnect()
+  }, [])
+
+  return { isEnglish: true as const }
 }
