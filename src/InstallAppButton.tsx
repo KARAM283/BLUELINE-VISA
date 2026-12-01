@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, RefreshCw, X } from 'lucide-react'
+import { Download, X } from 'lucide-react'
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -16,7 +16,6 @@ export default function InstallAppButton({ isEnglish }: { isEnglish: boolean }) 
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null)
   const [installed, setInstalled] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
-  const [updating, setUpdating] = useState(false)
 
   useEffect(() => {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches
@@ -45,24 +44,6 @@ export default function InstallAppButton({ isEnglish }: { isEnglish: boolean }) 
     }
   }, [])
 
-  async function refreshApp() {
-    if (updating) return
-    setUpdating(true)
-    try {
-      if ('serviceWorker' in navigator) {
-        const registration = await navigator.serviceWorker.getRegistration()
-        if (registration) {
-          await registration.update().catch(() => undefined)
-          const worker = registration.waiting || registration.installing
-          if (worker?.state === 'installed' || worker?.state === 'activated') worker.postMessage({ type: 'SKIP_WAITING' })
-          await new Promise(resolve => window.setTimeout(resolve, 900))
-        }
-      }
-    } finally {
-      window.location.reload()
-    }
-  }
-
   async function install() {
     if (installed) return
     if (!promptEvent) {
@@ -78,17 +59,6 @@ export default function InstallAppButton({ isEnglish }: { isEnglish: boolean }) 
 
   return (
     <div className="install-app-wrap">
-      <button
-        type="button"
-        className="refresh-app-btn"
-        onClick={refreshApp}
-        disabled={updating}
-        title="Check for updates and refresh the app"
-        aria-label="Update app"
-      >
-        <RefreshCw size={15} className={updating ? 'refresh-app-spinning' : ''} />
-        <span>{updating ? 'Updating…' : 'Update app'}</span>
-      </button>
       <button type="button" className={installed ? 'install-app-btn installed' : 'install-app-btn'} onClick={install} title={isEnglish ? 'Install Blue Line Visa' : 'Install Blue Line Visa'} aria-label={isEnglish ? 'Install app' : 'Install app'}>
         <Download size={16} />
         <span>{installed ? (isEnglish ? 'Installed' : 'Installed') : (isEnglish ? 'Install app' : 'Install app')}</span>
