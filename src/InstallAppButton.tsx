@@ -59,18 +59,18 @@ export default function InstallAppButton({ isEnglish }: { isEnglish: boolean }) 
 
   return (
     <div className="install-app-wrap">
-      <button type="button" className={installed ? 'install-app-btn installed' : 'install-app-btn'} onClick={install} title={isEnglish ? 'Install Blue Line Visa' : 'تثبيت Blue Line Visa'} aria-label={isEnglish ? 'Install app' : 'تثبيت التطبيق'}>
+      <button type="button" className={installed ? 'install-app-btn installed' : 'install-app-btn'} onClick={install} title={isEnglish ? 'Install Blue Line Visa' : 'Install Blue Line Visa'} aria-label={isEnglish ? 'Install app' : 'Install app'}>
         <Download size={16} />
-        <span>{installed ? (isEnglish ? 'Installed' : 'مثبّت') : (isEnglish ? 'Install app' : 'تثبيت التطبيق')}</span>
+        <span>{installed ? (isEnglish ? 'Installed' : 'Installed') : (isEnglish ? 'Install app' : 'Install app')}</span>
       </button>
       {showHelp && !installed && (
         <div className="install-help-popover" role="status">
-          <button className="install-help-close" type="button" onClick={() => setShowHelp(false)} aria-label={isEnglish ? 'Close' : 'إغلاق'}><X size={14}/></button>
-          <strong>{isEnglish ? 'Install Blue Line Visa' : 'تثبيت Blue Line Visa'}</strong>
+          <button className="install-help-close" type="button" onClick={() => setShowHelp(false)} aria-label={isEnglish ? 'Close' : 'Close'}><X size={14}/></button>
+          <strong>{isEnglish ? 'Install Blue Line Visa' : 'Install Blue Line Visa'}</strong>
           <p>{isEnglish
             ? 'If the install window did not open, use the browser menu and choose “Install Blue Line Visa” or “Install this site as an app”.'
-            : 'إذا لم تظهر نافذة التثبيت، افتح قائمة Edge وابحث عن «تثبيت Blue Line Visa» أو «تثبيت هذا الموقع كتطبيق».'}</p>
-          <small>{isEnglish ? 'The install option appears after the browser finishes checking the app.' : 'قد يحتاج المتصفح لحظات حتى يتعرّف على التطبيق ويُظهر خيار التثبيت.'}</small>
+            : 'If the install prompt does not appear, open the Edge menu and select “Install Blue Line Visa” or “Install this site as an app”.'}</p>
+          <small>{isEnglish ? 'The install option appears after the browser finishes checking the app.' : 'The browser may take a moment to detect the app and display the install option.'}</small>
         </div>
       )}
     </div>
