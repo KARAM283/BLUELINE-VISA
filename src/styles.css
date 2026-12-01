@@ -1966,6 +1966,37 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 }
 
 
+/* Keep the opened application's icon and name at the far left of the top bar */
+.app-shell .app-current-identity{
+  order:0;
+  flex:0 0 auto;
+  margin:0;
+  padding:6px 16px 6px 0;
+  border-inline-start:0;
+  border-inline-end:1px solid var(--border,#dbe3ed);
+  position:relative;
+  z-index:2;
+}
+.app-shell .app-current-identity-icon{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+}
+.app-shell .app-current-identity-icon img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+@media(max-width:760px){
+  .app-shell .app-current-identity{
+    padding:5px 8px 5px 0;
+    gap:6px;
+  }
+  .app-shell .app-current-identity-icon{width:27px;height:27px}
+  .app-shell .app-current-identity strong{max-width:75px;font-size:10px}
+}
+
 /* Center the primary navigation controls in the upper bar */
 .app-shell .app-topbar{position:sticky;justify-content:center}
 .app-shell .app-topbar-navigation{
