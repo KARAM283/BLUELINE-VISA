@@ -133,7 +133,7 @@ Deno.serve(async (req: Request) => {
             return labels.some((label: string) => aliases.includes(label));
           });
           const birthField = findField(["date of birth", "birth date", "dob"]);
-          const expiryField = findField(["passport expiry", "passport expiry date", "passport expiration", "passport expiration date"]);
+          const expiryField = findField(["expire date", "passport expiry", "passport expiry date", "passport expiration", "passport expiration date"]);
           if (dateOfBirth && birthField?.key) fields[birthField.key] = dateOfBirth;
           if (passportExpiryDate && expiryField?.key) fields[expiryField.key] = passportExpiryDate;
           if (dateOfBirth && !birthField?.key) console.warn("Pipedrive Date of Birth person field was not found.");
