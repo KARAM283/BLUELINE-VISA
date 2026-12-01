@@ -132,13 +132,12 @@ export default function App() {
     let active = true
     const load = async () => {
       setError('')
-      const [{ data: p, error: pe }, { data: roles, error: re }, { data: rows, error: ce }] = await Promise.all([
+      const [{ data: p, error: pe }, { data: roles, error: re }] = await Promise.all([
         supabase!.from('profiles').select('id,full_name,is_active').eq('id', session.user.id).maybeSingle(),
-        supabase!.from('user_roles').select('role').eq('user_id', session.user.id),
-        supabase!.from('visa_cases').select(CASE_COLUMNS).order('created_at', { ascending: false }).limit(100)
+        supabase!.from('user_roles').select('role').eq('user_id', session.user.id)
       ])
       if (!active) return
-      if (pe || re || ce) setError([pe?.message, re?.message, ce?.message].filter(Boolean).join(' · '))
+      if (pe || re) setError([pe?.message, re?.message].filter(Boolean).join(' · '))
       if (pe || !p || !p.is_active) {
         await supabase!.auth.signOut()
         if (!active) return
@@ -153,12 +152,24 @@ export default function App() {
       const resolvedRole: AppRole = found.includes('admin') ? 'admin' : found.includes('manager') ? 'manager' : found.includes('visa_creator') ? 'visa_creator' : 'employee'
       setRole(resolvedRole)
       if (resolvedRole === 'visa_creator') setView('cases')
-      setCases((rows ?? []) as VisaCase[])
       setLoading(false)
     }
     void load()
     return () => { active = false }
   }, [session])
+
+  // Load VISA records independently so every other app can open immediately.
+  useEffect(() => {
+    if (!supabase || !session?.user) { setCases([]); return }
+    let active = true
+    void supabase.from('visa_cases').select(CASE_COLUMNS).order('created_at', { ascending: false }).limit(100)
+      .then(({ data, error: casesError }) => {
+        if (!active) return
+        if (casesError) setError(casesError.message)
+        else setCases((data ?? []) as VisaCase[])
+      })
+    return () => { active = false }
+  }, [session?.user?.id])
 
   useEffect(() => {
     if (!supabase || !session?.user) { setPipelines([]); return }
