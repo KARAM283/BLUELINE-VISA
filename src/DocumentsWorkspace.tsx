@@ -59,7 +59,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   try {
    const {data,error}=await supabase.from('document_customers')
     .select('id,source_type,source_id,full_name,phone,company_name,created_at')
-    .order('full_name').limit(1000)
+    .eq('is_deleted',false).order('full_name').limit(1000)
    if(error)throw error
    const rows=(data??[]) as Customer[]
    setCustomers(rows)
@@ -153,6 +153,37 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   setBusy(false)
  }
 
+ async function deleteCustomer(customer:Customer){
+  if(!supabase||busy)return
+  const confirmed=window.confirm('Permanently delete the Documents folder for “'+customer.full_name+'”? All passports and other documents stored in Documents will be deleted. The original '+sourceLabel(customer.source_type)+' record and its source attachments will NOT be deleted.')
+  if(!confirmed)return
+  setBusy(true);setError('');setNotice('')
+  try{
+   const {data:customerFiles,error:listError}=await supabase.from('document_files').select('id,storage_bucket,storage_path,file_name,folder').eq('customer_id',customer.id)
+   if(listError)throw listError
+   const grouped=new Map<string,string[]>()
+   for(const file of customerFiles??[]){
+    const paths=grouped.get(file.storage_bucket)||[]
+    paths.push(file.storage_path)
+    grouped.set(file.storage_bucket,paths)
+   }
+   for(const [bucket,paths] of grouped){
+    const {error:storageError}=await supabase.storage.from(bucket).remove(paths)
+    if(storageError)throw new Error('Could not delete stored files from '+bucket+': '+storageError.message)
+   }
+   const {error:filesError}=await supabase.from('document_files').delete().eq('customer_id',customer.id)
+   if(filesError)throw filesError
+   const {error:archiveError}=await supabase.from('document_customers').update({is_deleted:true,updated_at:new Date().toISOString()}).eq('id',customer.id)
+   if(archiveError)throw archiveError
+   await logAction(customer.id,null,'delete_customer',{customer_name:customer.full_name,deleted_files:(customerFiles??[]).length})
+   setCustomers(current=>current.filter(item=>item.id!==customer.id))
+   setFiles(current=>current.filter(file=>file.customer_id!==customer.id))
+   if(selected?.id===customer.id)setSelected(null)
+   setNotice('Customer Documents folder and '+(customerFiles??[]).length+' file(s) deleted. Original customer record was kept.')
+  }catch(e){setError(errorText(e,'Could not delete customer Documents folder'))}
+  finally{setBusy(false)}
+ }
+
  async function deleteFile(file:VaultFile){
   if(!supabase||!window.confirm('حذف الFile «'+file.file_name+'” permanently?'))return
   setBusy(true);setError('')
@@ -186,7 +217,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   {notice&&<div className="success-line document-message">{notice}</div>}
   {loading?<div className="loading-card">جارٍ تحميل Customer Files والوثائق...</div>:tab==='activity'?<div className="documents-activity-list">{activity.length?activity.map(item=><article key={item.id}><span className="documents-activity-icon"><Activity size={17}/></span><div><b>{actionLabel(item.action)}</b><p>{customerName(item.customer_id)}{item.details?.file_name?' · '+String(item.details.file_name):''}</p><small>{new Intl.DateTimeFormat('ar-IQ',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.created_at))}</small></div></article>):<div className="empty-state"><Activity/><b>No activity recorded yet</b></div>}</div>:<div className="documents-layout">
    <aside className="documents-customer-list"><div className="documents-sidebar-heading"><div><b>Customer Files</b><small>Select a customer to view their documents</small></div><span>{filtered.length}</span></div><div className="documents-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or phone..."/></div><div className="documents-customer-count">{filtered.length} Customer</div>
-    {filtered.map(customer=><button key={customer.id} className={'documents-customer-row '+(selected?.id===customer.id?'active':'')} onClick={()=>{setSelected(customer);setFolder('passports');void loadCustomerFiles(customer.id)}}><span className="documents-customer-avatar">{customer.full_name.trim().charAt(0).toUpperCase()}</span><span><b>{customer.full_name}</b><small>{sourceLabel(customer.source_type)}{customer.company_name?' · '+customer.company_name:''}{customer.phone?' · '+customer.phone:''}</small></span></button>)}
+    {filtered.map(customer=><div key={customer.id} className={'documents-customer-row-wrap '+(selected?.id===customer.id?'active':'')}><button className="documents-customer-row" onClick={()=>{setSelected(customer);setFolder('passports');void loadCustomerFiles(customer.id)}}><span className="documents-customer-avatar">{customer.full_name.trim().charAt(0).toUpperCase()}</span><span><b>{customer.full_name}</b><small>{sourceLabel(customer.source_type)}{customer.company_name?' · '+customer.company_name:''}{customer.phone?' · '+customer.phone:''}</small></span></button><button className="documents-customer-delete" title="Delete customer Documents folder" aria-label={'Delete '+customer.full_name+' Documents folder'} disabled={busy} onClick={()=>void deleteCustomer(customer)}><Trash2 size={15}/></button></div>)}
     {!filtered.length&&<div className="empty-state"><Users/><b>No matching customers</b></div>}
    </aside>
    <div className="documents-customer-detail">
