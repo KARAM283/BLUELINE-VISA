@@ -8,7 +8,7 @@ type Country = { id: string; name: string; iso2: string | null }
 type Visa = { id: string; country_id: string; name: string }
 type Pipeline = { id: string; name: string }
 
-const launcherApps = [{id:'overview',name:'نظرة عامة'},{id:'cases',name:'VISA'},{id:'documents',name:'الوثائق'},{id:'travel-operations',name:'Travel Operations'},{id:'pipedrive',name:'Pipedrive'},{id:'employees',name:'الموظفون'},{id:'settings',name:'إعدادات النظام'}]
+const launcherApps = [{id:'overview',name:'Overview'},{id:'cases',name:'VISA'},{id:'documents',name:'Documents'},{id:'travel-operations',name:'Travel Operations'},{id:'pipedrive',name:'Pipedrive'},{id:'employees',name:'Employees'},{id:'settings',name:'System settings'}]
 type SettingsProps = { canManageIcons: boolean; iconOverrides: Record<string,string>; onSaveAppIcon: (appId:string,dataUrl:string|null)=>Promise<void> }
 
 export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIcon}:SettingsProps) {
@@ -41,7 +41,7 @@ export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIco
     setBusy(true); setError(''); setNotice('')
     const result = await action()
     if (result.error) setError(result.error.message)
-    else { setNotice('تم الحفظ بنجاح'); await load() }
+    else { setNotice('Saved successfully'); await load() }
     setBusy(false)
   }
 
@@ -59,30 +59,30 @@ export default function SettingsPanel({canManageIcons,iconOverrides,onSaveAppIco
     {notice && <div style={{ ...card, color: '#21865e', background: '#effaf4', fontSize: 11 }}>{notice}</div>}
     {error && <div className="error-banner">{error}</div>}
     <section style={card}>
-      <h2 style={heading}>الدول</h2>
+      <h2 style={heading}>Countries</h2>
       <form style={form} onSubmit={e => { e.preventDefault(); void save(() => supabase!.from('countries').insert({ name: countryName.trim(), iso2: countryCode.trim().toUpperCase() || null })) }}>
-        <input style={field} placeholder="اسم الدولة" value={countryName} onChange={e => setCountryName(e.target.value)} required />
-        <input style={field} placeholder="ISO2 (اختياري)" maxLength={2} value={countryCode} onChange={e => setCountryCode(e.target.value)} />
-        <button style={button} disabled={busy}>إضافة دولة</button>
+        <input style={field} placeholder="Country name" value={countryName} onChange={e => setCountryName(e.target.value)} required />
+        <input style={field} placeholder="ISO2 (optional)" maxLength={2} value={countryCode} onChange={e => setCountryCode(e.target.value)} />
+        <button style={button} disabled={busy}>Add country</button>
       </form>
-      <div style={{ fontSize: 11, color: '#647187' }}>{countries.length ? countries.map(x => x.name).join(' · ') : 'لا توجد دول مضافة بعد'}</div>
+      <div style={{ fontSize: 11, color: '#647187' }}>{countries.length ? countries.map(x => x.name).join(' · ') : 'No countries have been added yet'}</div>
     </section>
     <section style={card}>
-      <h2 style={heading}>أنواع التأشيرات</h2>
+      <h2 style={heading}>Visa types</h2>
       <form style={form} onSubmit={e => { e.preventDefault(); void save(() => supabase!.from('visa_types').insert({ name: visaName.trim(), country_id: visaCountry })) }}>
-        <select style={field} value={visaCountry} onChange={e => setVisaCountry(e.target.value)} required><option value="">اختر الدولة</option>{countries.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-        <input style={field} placeholder="مثال: سياحية / عمل / دراسة" value={visaName} onChange={e => setVisaName(e.target.value)} required />
-        <button style={button} disabled={busy || !countries.length}>إضافة نوع</button>
+        <select style={field} value={visaCountry} onChange={e => setVisaCountry(e.target.value)} required><option value="">Select country</option>{countries.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <input style={field} placeholder="Example: Tourist / Work / Study" value={visaName} onChange={e => setVisaName(e.target.value)} required />
+        <button style={button} disabled={busy || !countries.length}>Add type</button>
       </form>
-      <div style={{ fontSize: 11, color: '#647187' }}>{visas.length ? visas.map(x => `${countries.find(c => c.id === x.country_id)?.name ?? '—'}: ${x.name}`).join(' · ') : 'لا توجد أنواع تأشيرات'}</div>
+      <div style={{ fontSize: 11, color: '#647187' }}>{visas.length ? visas.map(x => `${countries.find(c => c.id === x.country_id)?.name ?? '—'}: ${x.name}`).join(' · ') : 'No visa types have been added'}</div>
     </section>
     <section style={card}>
       <h2 style={heading}>Pipelines</h2>
       <form style={form} onSubmit={e => { e.preventDefault(); void save(() => supabase!.rpc('create_visa_pipeline', { p_name: pipelineName.trim() })) }}>
-        <input style={field} placeholder="اسم Pipeline" value={pipelineName} onChange={e => setPipelineName(e.target.value)} required />
-        <button style={button} disabled={busy}>إضافة Pipeline</button>
+        <input style={field} placeholder="Pipeline name" value={pipelineName} onChange={e => setPipelineName(e.target.value)} required />
+        <button style={button} disabled={busy}>Add pipeline</button>
       </form>
-      <div style={{ fontSize: 11, color: '#647187' }}>{pipelines.length ? pipelines.map(x => x.name).join(' · ') : 'لا توجد Pipelines'}</div>
+      <div style={{ fontSize: 11, color: '#647187' }}>{pipelines.length ? pipelines.map(x => x.name).join(' · ') : 'No pipelines'}</div>
     </section>
   </div>
 }
@@ -100,21 +100,21 @@ function BackupRestorePanel({canManage}:{canManage:boolean}) {
   const endpoint = viteEnv.VITE_SUPABASE_URL || '';
   const anon = viteEnv.VITE_SUPABASE_ANON_KEY || '';
   async function request(action:string,payload:Record<string,unknown>={},download=false){
-    if(!supabase)throw new Error('Supabase غير متصل');
+    if(!supabase)throw new Error('Supabase is not connected');
     const {data:{session}}=await supabase.auth.getSession();
-    if(!session?.access_token)throw new Error('انتهت الجلسة، سجل الدخول مجدداً');
+    if(!session?.access_token)throw new Error('Session expired. Please sign in again.');
     const response=await fetch(endpoint+'/functions/v1/backup-manager',{
       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':anon},
       body:JSON.stringify({action,...payload})
     });
-    if(!response.ok){let msg='فشلت العملية';try{msg=(await response.json()).error||msg}catch{}throw new Error(msg)}
+    if(!response.ok){let msg='The operation failed';try{msg=(await response.json()).error||msg}catch{}throw new Error(msg)}
     if(download)return response.blob();
     return response.json();
   }
   async function refresh(){
     setBusy(true);setError('');
     try{const data=await request('history');setEvents(data.events||[]);setArchives(data.archives||[])}
-    catch(e){setError(e instanceof Error?e.message:'تعذر تحميل سجل النسخ')}
+    catch(e){setError(e instanceof Error?e.message:'Could not load backup history')}
     finally{setBusy(false)}
   }
   useEffect(()=>{if(canManage)void refresh()},[canManage]);
@@ -123,21 +123,21 @@ function BackupRestorePanel({canManage}:{canManage:boolean}) {
     try{
       const blob=await request('snapshot',{},true) as Blob;
       const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='blue-line-visa-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
-      setMessage('تم إنشاء النسخة الاحتياطية وتنزيلها، وحُفظت نسخة داخل مساحة النسخ الخاصة.');
+      setMessage('Backup created and downloaded. A copy was saved to private backup storage.');
       await refresh();
-    }catch(e){setError(e instanceof Error?e.message:'تعذر إنشاء النسخة')}
+    }catch(e){setError(e instanceof Error?e.message:'Could not create backup')}
     finally{setBusy(false)}
   }
   async function restore(){
     if(!restoreFile)return;
-    if(!window.confirm('سيتم دمج بيانات النسخة مع البيانات الحالية وتحديث السجلات المطابقة. لن يتم حذف السجلات غير الموجودة في النسخة. هل تريد المتابعة؟'))return;
+    if(!window.confirm('Backup data will be merged with current data and matching records updated. Records not present in the backup will not be deleted. Continue?'))return;
     setBusy(true);setError('');setMessage('');
     try{
       const archive=JSON.parse(await restoreFile.text());
       const result=await request('restore',{archive});
-      setMessage('اكتملت الاستعادة الدمجية. السجلات: '+Object.values(result.restored||{}).reduce((a:any,b:any)=>a+b,0)+' · الملفات: '+result.files);
+      setMessage('Merge restore completed. Records: '+Object.values(result.restored||{}).reduce((a:any,b:any)=>a+b,0)+' · Files: '+result.files);
       setRestoreFile(null);await refresh();
-    }catch(e){setError(e instanceof Error?e.message:'تعذرت استعادة النسخة')}
+    }catch(e){setError(e instanceof Error?e.message:'Could not restore backup')}
     finally{setBusy(false)}
   }
   const card:CSSProperties={background:'var(--panel,#fff)',border:'1px solid var(--border,#e2e8f0)',borderRadius:14,padding:18,marginBottom:16,color:'var(--text,#1e2b40)'};
@@ -150,7 +150,7 @@ function BackupRestorePanel({canManage}:{canManage:boolean}) {
       <span style={{fontSize:10,color:'#15945f',fontWeight:700}}>ADMIN ONLY</span>
     </div>
     <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-      <button type="button" style={btn} disabled={busy} onClick={()=>void makeBackup()}><Download size={15}/>{busy?'جارٍ العمل...':'Download Full Backup'}</button>
+      <button type="button" style={btn} disabled={busy} onClick={()=>void makeBackup()}><Download size={15}/>{busy?'Working...':'Download Full Backup'}</button>
       <button type="button" style={{...btn,background:'#eef3fa',color:'#24364e'}} disabled={busy} onClick={()=>void refresh()}><RefreshCw size={15}/>تحديث السجل</button>
     </div>
     <div style={{display:'grid',gap:8,marginTop:15,padding:13,border:'1px solid var(--border,#e2e8f0)',borderRadius:10}}>
@@ -189,12 +189,12 @@ function PipedriveSettings() {
   const [error, setError] = useState('')
 
   async function invoke(action: string, token?: string) {
-    if (!supabase) throw new Error('Supabase غير متصل')
+    if (!supabase) throw new Error('Supabase is not connected')
     const { data, error } = await supabase.functions.invoke('pipedrive-integration', {
       body: { action, ...(token ? { apiToken: token } : {}) }
     })
     if (error) {
-      let detail = error.message || 'فشل الاتصال بالخدمة'
+      let detail = error.message || 'Service connection failed'
       const context = (error as { context?: unknown }).context
       if (context instanceof Response) {
         try { const result = await context.clone().json(); if (result?.error) detail = String(result.error) } catch {}
@@ -213,7 +213,7 @@ function PipedriveSettings() {
       setCompanyName(data.companyName || '')
       setCompanyDomain(data.companyDomain || '')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذر تحميل إعدادات Pipedrive')
+      setError(e instanceof Error ? e.message : 'Could not load Pipedrive settings')
     } finally { setLoading(false) }
   }
   useEffect(() => { void load() }, [])
@@ -222,8 +222,8 @@ function PipedriveSettings() {
     setBusy(true); setError(''); setMessage('')
     try {
       const data = await invoke('test', apiToken.trim() || undefined)
-      setMessage('نجح الاتصال بحساب Pipedrive: ' + (data.account?.company || data.account?.name || 'تم التحقق'))
-    } catch (e) { setError(e instanceof Error ? e.message : 'فشل اختبار الاتصال') }
+      setMessage('Successfully connected to Pipedrive account: ' + (data.account?.company || data.account?.name || 'Verified'))
+    } catch (e) { setError(e instanceof Error ? e.message : 'Connection test failed') }
     finally { setBusy(false) }
   }
   async function save(e: FormEvent) {
@@ -235,18 +235,18 @@ function PipedriveSettings() {
       setCompanyName(data.account?.company || data.account?.name || 'Pipedrive')
       setCompanyDomain(data.account?.domain || '')
       const imported = await invoke('sync')
-      setMessage('تم ربط الحساب واستيراد ' + imported.peopleCount + ' شخص و' + imported.organizationCount + ' شركة من Pipedrive.')
-    } catch (e) { setError(e instanceof Error ? e.message : 'تعذر حفظ الربط') }
+      setMessage('Account connected. Imported ' + imported.peopleCount + ' people and ' + imported.organizationCount + ' organizations from Pipedrive.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save connection') }
     finally { setBusy(false) }
   }
   async function disconnect() {
-    if (!window.confirm('هل تريد فصل حساب Pipedrive وحذف مفتاح الربط المحفوظ؟')) return
+    if (!window.confirm('Disconnect Pipedrive and delete the saved connection key?')) return
     setBusy(true); setError(''); setMessage('')
     try {
       await invoke('disconnect')
       setConfigured(false); setConnected(false); setCompanyName(''); setCompanyDomain(''); setApiToken('')
-      setMessage('تم فصل حساب Pipedrive.')
-    } catch (e) { setError(e instanceof Error ? e.message : 'تعذر فصل الحساب') }
+      setMessage('Pipedrive account disconnected.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not disconnect account') }
     finally { setBusy(false) }
   }
 
@@ -257,7 +257,7 @@ function PipedriveSettings() {
     <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:8}}>
       <div style={{width:40,height:40,borderRadius:11,background:'#e8f1ff',color:'#2864b4',display:'grid',placeItems:'center'}}><Link2 size={21}/></div>
       <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Pipedrive CRM · ربط النظام</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>اربط Blue Line Visa بحساب Pipedrive الخاص بالشركة</p></div>
-      <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:connected?'#eaf8f0':'#fff4e8',color:connected?'#21865e':'#b7791f'}}>{loading?'جارٍ الفحص...':connected?'متصل':'غير مربوط'}</span>
+      <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:connected?'#eaf8f0':'#fff4e8',color:connected?'#21865e':'#b7791f'}}>{loading?'Checking...':connected?'Connected':'Not connected'}</span>
     </div>
     {loading ? <p style={{fontSize:11,color:'#778399'}}>جارٍ تحميل إعدادات الربط...</p> : <>
       {connected && <div style={{padding:12,borderRadius:9,background:'#f3f7fc',marginTop:13,marginBottom:13,fontSize:11,color:'#42536b'}}>
@@ -266,11 +266,11 @@ function PipedriveSettings() {
       </div>}
       <form onSubmit={save} style={{display:'grid',gap:12,marginTop:14}}>
         <label style={{display:'grid',gap:6,fontSize:11,color:'#526176'}}>Pipedrive API Token
-          <input style={field} type="password" value={apiToken} onChange={e=>setApiToken(e.target.value)} placeholder={configured?'مفتاح محفوظ — اتركه فارغاً أو أدخل مفتاحاً جديداً':'ألصق API Token الخاص بحساب Pipedrive'} autoComplete="new-password"/>
+          <input style={field} type="password" value={apiToken} onChange={e=>setApiToken(e.target.value)} placeholder={configured?'Saved key — leave blank or enter a new key':'Paste your Pipedrive API token'} autoComplete="new-password"/>
         </label>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          <button type="button" style={{...btn,background:'#eef2f8',color:'#34445d'}} disabled={busy||(!apiToken.trim()&&!configured)} onClick={()=>void test()}><ShieldCheck size={14}/>{busy?'جارٍ الفحص...':'اختبار الاتصال'}</button>
-          <button style={btn} disabled={busy||(!apiToken.trim()&&!configured)}><Link2 size={14}/>{busy?'جارٍ الحفظ...':'حفظ وربط الحساب'}</button>
+          <button type="button" style={{...btn,background:'#eef2f8',color:'#34445d'}} disabled={busy||(!apiToken.trim()&&!configured)} onClick={()=>void test()}><ShieldCheck size={14}/>{busy?'Checking...':'Test connection'}</button>
+          <button style={btn} disabled={busy||(!apiToken.trim()&&!configured)}><Link2 size={14}/>{busy?'Saving...':'Save and connect account'}</button>
           {configured && <button type="button" style={{...btn,background:'#fff1f0',color:'#b42318'}} disabled={busy} onClick={()=>void disconnect()}><Unplug size={14}/>فصل الحساب</button>}
         </div>
         <span style={{fontSize:10,color:'#8793a5',display:'inline-flex',alignItems:'center',gap:5}}><ShieldCheck size={13}/> مفتاح Pipedrive لا يُرسل إلى المتصفح ولا يُتاح للموظفين.</span>
@@ -291,10 +291,10 @@ function GeminiAISettings() {
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
   async function invoke(body:Record<string,unknown>) {
-    if(!supabase)throw new Error('Supabase غير متصل')
+    if(!supabase)throw new Error('Supabase is not connected')
     const {data,error}=await supabase.functions.invoke('passport-ocr',{body})
     if(error){
-      let detail=error.message||'فشل الاتصال بالخدمة'
+      let detail=error.message||'Service connection failed'
       const context=(error as {context?:unknown}).context
       if(context instanceof Response){try{const j=await context.clone().json();if(j?.error)detail=String(j.error)}catch{}}
       throw new Error(detail)
@@ -302,17 +302,17 @@ function GeminiAISettings() {
     if(data?.error)throw new Error(data.error)
     return data
   }
-  useEffect(()=>{let active=true;(async()=>{try{const d=await invoke({action:'config'});if(active){setConfigured(!!d.configured);setModel(d.model||'gemini-3.5-flash-lite')}}catch(e){if(active)setError(e instanceof Error?e.message:'تعذر تحميل الإعدادات')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[])
+  useEffect(()=>{let active=true;(async()=>{try{const d=await invoke({action:'config'});if(active){setConfigured(!!d.configured);setModel(d.model||'gemini-3.5-flash-lite')}}catch(e){if(active)setError(e instanceof Error?e.message:'Could not load settings')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[])
   async function refreshModels(){
     setBusy(true);setError('');setMessage('')
-    try{const d=await invoke({action:'models',apiKey});setModels(d.models||[]);if(!(d.models||[]).some((x:{name:string})=>x.name===model)&&d.models?.length)setModel(d.models[0].name);setMessage('تم الاتصال بـ Gemini وجلب '+(d.models?.length||0)+' موديل متاح.')}
-    catch(e){setError(e instanceof Error?e.message:'تعذر جلب الموديلات')}
+    try{const d=await invoke({action:'models',apiKey});setModels(d.models||[]);if(!(d.models||[]).some((x:{name:string})=>x.name===model)&&d.models?.length)setModel(d.models[0].name);setMessage('Connected to Gemini and retrieved '+(d.models?.length||0)+' available models.')}
+    catch(e){setError(e instanceof Error?e.message:'Could not retrieve models')}
     finally{setBusy(false)}
   }
   async function save(e:FormEvent){
     e.preventDefault();setBusy(true);setError('');setMessage('')
-    try{const d=await invoke({action:'save',apiKey,model});setConfigured(true);setApiKey('');setMessage('تم حفظ إعدادات Gemini بنجاح. الموديل النشط: '+d.model)}
-    catch(e){setError(e instanceof Error?e.message:'تعذر حفظ الإعدادات')}
+    try{const d=await invoke({action:'save',apiKey,model});setConfigured(true);setApiKey('');setMessage('Gemini settings saved. Active model: '+d.model)}
+    catch(e){setError(e instanceof Error?e.message:'Could not save settings')}
     finally{setBusy(false)}
   }
   const card:CSSProperties={background:'#fff',border:'1px solid #e2e8f0',borderRadius:14,padding:18,marginBottom:16}
@@ -321,24 +321,24 @@ function GeminiAISettings() {
   return <section style={card}>
     <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:8}}>
       <div style={{width:40,height:40,borderRadius:11,background:'#f0edff',color:'#6c63ff',display:'grid',placeItems:'center'}}><Bot size={21}/></div>
-      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Gemini AI · إعدادات الذكاء الاصطناعي</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>إدارة مفتاح API واختيار موديل قراءة الجوازات</p></div>
-      <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:configured?'#eaf8f0':'#fff4e8',color:configured?'#21865e':'#b7791f'}}>{configured?'متصل':'غير مضبوط'}</span>
+      <div style={{flex:1}}><h2 style={{margin:0,fontSize:15,color:'#1e2b40'}}>Gemini AI · إعدادات الذكاء الاصطناعي</h2><p style={{margin:'4px 0 0',fontSize:11,color:'#7b8798'}}>Manage the API key and passport recognition model</p></div>
+      <span style={{fontSize:10,padding:'5px 9px',borderRadius:20,background:configured?'#eaf8f0':'#fff4e8',color:configured?'#21865e':'#b7791f'}}>{configured?'Connected':'Not configured'}</span>
     </div>
-    {loading?<p style={{fontSize:11,color:'#778399'}}>جارٍ تحميل إعدادات Gemini...</p>:<form onSubmit={save} style={{display:'grid',gap:12,marginTop:16}}>
+    {loading?<p style={{fontSize:11,color:'#778399'}}>Loading Gemini settings...</p>:<form onSubmit={save} style={{display:'grid',gap:12,marginTop:16}}>
       <label style={{display:'grid',gap:6,fontSize:11,color:'#526176'}}>Gemini API Key
-        <input style={field} type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder={configured?'مفتاح محفوظ — اكتب مفتاحاً جديداً للاستبدال':'ألصق Gemini API Key هنا'} autoComplete="new-password"/>
+        <input style={field} type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder={configured?'Key saved — enter a new key to replace it':'Paste Gemini API key here'} autoComplete="new-password"/>
       </label>
       <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto',gap:8,alignItems:'end'}}>
-        <label style={{display:'grid',gap:6,fontSize:11,color:'#526176'}}>الموديل النشط
+        <label style={{display:'grid',gap:6,fontSize:11,color:'#526176'}}>Active model
           <select style={field} value={model} onChange={e=>setModel(e.target.value)}>
-            {(models.length?models:[{name:model,displayName:model},{name:'gemini-3.5-flash-lite',displayName:'Gemini 3.5 Flash-Lite (سريع واقتصادي)'},{name:'gemini-3.8-flash',displayName:'Gemini 3.8 Flash'}]).map(x=><option key={x.name} value={x.name}>{x.displayName} · {x.name}</option>)}
+            {(models.length?models:[{name:model,displayName:model},{name:'gemini-3.5-flash-lite',displayName:'Gemini 3.5 Flash-Lite (Fast and cost-efficient)'},{name:'gemini-3.8-flash',displayName:'Gemini 3.8 Flash'}]).map(x=><option key={x.name} value={x.name}>{x.displayName} · {x.name}</option>)}
           </select>
         </label>
-        <button type="button" style={{...btn,background:'#eef2f8',color:'#34445d'}} disabled={busy||(!apiKey&&!configured)} onClick={()=>void refreshModels()}><RefreshCw size={14}/> جلب الموديلات</button>
+        <button type="button" style={{...btn,background:'#eef2f8',color:'#34445d'}} disabled={busy||(!apiKey&&!configured)} onClick={()=>void refreshModels()}><RefreshCw size={14}/> Fetch models</button>
       </div>
       <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-        <button style={btn} disabled={busy||(!apiKey&&!configured)}><Zap size={14}/>{busy?'جارٍ الحفظ والاختبار...':'اختبار الاتصال وحفظ الإعدادات'}</button>
-        <span style={{fontSize:10,color:'#8793a5',display:'inline-flex',alignItems:'center',gap:5}}><ShieldCheck size={13}/> المفتاح محفوظ على السيرفر ولا يظهر للموظفين.</span>
+        <button style={btn} disabled={busy||(!apiKey&&!configured)}><Zap size={14}/>{busy?'Saving and testing...':'Test connection and save settings'}</button>
+        <span style={{fontSize:10,color:'#8793a5',display:'inline-flex',alignItems:'center',gap:5}}><ShieldCheck size={13}/> The key is stored on the server and is hidden from staff.</span>
       </div>
     </form>}
     {message&&<div style={{marginTop:12,padding:10,borderRadius:8,background:'#effaf4',color:'#21865e',fontSize:11}}>{message}</div>}
@@ -353,19 +353,19 @@ function LauncherIconSettings({canManage,icons,onSave}:{canManage:boolean;icons:
   const [error,setError]=useState('')
   async function handleFile(id:string,file?:File) {
     if(!file)return
-    if(!file.type.startsWith('image/')){setError('يرجى اختيار ملف صورة');return}
-    if(file.size>5*1024*1024){setError('حجم الصورة يجب ألا يتجاوز 5MB');return}
+    if(!file.type.startsWith('image/')){setError('Please select an image file');return}
+    if(file.size>5*1024*1024){setError('Image size must not exceed 5 MB');return}
     setBusy(id);setError('');setMessage('')
     try {
       const dataUrl=await new Promise<string>((resolve,reject)=>{
         const reader=new FileReader()
-        reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'))
+        reader.onerror=()=>reject(new Error('Could not read image'))
         reader.onload=()=>{
           const img=new Image()
-          img.onerror=()=>reject(new Error('ملف الصورة غير صالح'))
+          img.onerror=()=>reject(new Error('Invalid image file'))
           img.onload=()=>{
             const canvas=document.createElement('canvas');canvas.width=160;canvas.height=160
-            const ctx=canvas.getContext('2d');if(!ctx)return reject(new Error('تعذر معالجة الصورة'))
+            const ctx=canvas.getContext('2d');if(!ctx)return reject(new Error('Could not process image'))
             const scale=Math.min(160/img.width,160/img.height);const w=img.width*scale,h=img.height*scale
             ctx.clearRect(0,0,160,160);ctx.drawImage(img,(160-w)/2,(160-h)/2,w,h)
             resolve(canvas.toDataURL('image/webp',0.86))
@@ -374,18 +374,18 @@ function LauncherIconSettings({canManage,icons,onSave}:{canManage:boolean;icons:
         }
         reader.readAsDataURL(file)
       })
-      await onSave(id,dataUrl);setMessage('تم تحديث الأيقونة بنجاح')
-    } catch(e){setError(e instanceof Error?e.message:'تعذر حفظ الأيقونة')}
+      await onSave(id,dataUrl);setMessage('App icon updated successfully')
+    } catch(e){setError(e instanceof Error?e.message:'Could not save app icon')}
     finally{setBusy('')}
   }
-  async function reset(id:string){setBusy(id);setError('');setMessage('');try{await onSave(id,null);setMessage('تمت استعادة الأيقونة الافتراضية')}catch(e){setError(e instanceof Error?e.message:'تعذر استعادة الأيقونة')}finally{setBusy('')}}
+  async function reset(id:string){setBusy(id);setError('');setMessage('');try{await onSave(id,null);setMessage('Default app icon restored')}catch(e){setError(e instanceof Error?e.message:'Could not restore app icon')}finally{setBusy('')}}
   return <section className="launcher-icon-settings">
     <div className="launcher-icon-settings-heading"><div><h2>أيقونات التطبيقات</h2><p>خصص صورة الأيقونة التي تظهر في شاشة التطبيقات والشريط العلوي</p></div><span>APP LAUNCHER</span></div>
     {!canManage&&<p className="launcher-icon-permission">تعديل الأيقونات متاح لمدير النظام فقط.</p>}
     <div className="launcher-icon-settings-grid">{launcherApps.map(app=><div className="launcher-icon-setting" key={app.id}>
       <div className="launcher-icon-setting-preview">{icons[app.id]?<img src={icons[app.id]} alt=""/>:<span className="launcher-icon-default">{({overview:'◫',cases:'▣',documents:'▤','travel-operations':'✈',pipedrive:'↗',employees:'♙',settings:'⚙'} as Record<string,string>)[app.id]}</span>}</div>
       <b>{app.name}</b>
-      {canManage&&<div className="launcher-icon-setting-actions"><label className="launcher-icon-upload">{busy===app.id?'جارٍ الحفظ...':'تغيير الصورة'}<input type="file" accept="image/*" disabled={!!busy} onChange={e=>{void handleFile(app.id,e.target.files?.[0]);e.currentTarget.value=''}}/></label>{icons[app.id]&&<button type="button" disabled={!!busy} onClick={()=>void reset(app.id)}>استعادة</button>}</div>}
+      {canManage&&<div className="launcher-icon-setting-actions"><label className="launcher-icon-upload">{busy===app.id?'Saving...':'Change photo'}<input type="file" accept="image/*" disabled={!!busy} onChange={e=>{void handleFile(app.id,e.target.files?.[0]);e.currentTarget.value=''}}/></label>{icons[app.id]&&<button type="button" disabled={!!busy} onClick={()=>void reset(app.id)}>استعادة</button>}</div>}
     </div>)}</div>
     {message&&<p className="launcher-icon-message">{message}</p>}{error&&<p className="launcher-icon-error">{error}</p>}
     <small className="launcher-icon-hint">الصور تُضغط تلقائياً إلى WebP بحجم مناسب قبل حفظها، والحد الأعلى للملف الأصلي 5MB.</small>
