@@ -1679,10 +1679,10 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .travel-operations-heading{margin-bottom:clamp(38px,6vh,66px)}
 .travel-operations-heading h1{font-size:clamp(30px,3vw,40px)}
 .travel-operations-apps{
-  grid-template-columns:repeat(2,minmax(142px,160px))!important;
+  grid-template-columns:repeat(3,minmax(0,160px))!important;
   justify-content:center!important;
   justify-items:center;
-  gap:clamp(34px,6vw,82px)!important;
+  gap:clamp(18px,4vw,58px)!important;
   margin-top:18px!important;
 }
 .travel-operations-apps .app-launcher-card{
@@ -1746,7 +1746,8 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 @media(max-width:760px){
  .travel-operations-launcher{min-height:calc(100vh - 90px);padding:28px 16px 18px}
  .travel-operations-heading{margin-bottom:38px}
- .travel-operations-apps{gap:22px!important}
+ .travel-operations-apps{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+ .travel-operations-apps .app-launcher-card{max-width:160px}
  .travel-operations-apps .app-launcher-icon{width:62px;height:62px}
  .travel-operations-brand-lockup{gap:8px;padding-top:70px}
  .travel-operations-brand-lockup .app-launcher-wordmark{font-size:clamp(12px,3vw,22px);letter-spacing:.01em}
@@ -1754,7 +1755,11 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
  .travel-operations-footer{font-size:6px;letter-spacing:.7px}
 }
 @media(max-width:420px){
- .travel-operations-apps{grid-template-columns:repeat(2,minmax(120px,140px))!important}
+ .travel-operations-apps{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .travel-operations-apps .app-launcher-card{padding:8px 3px;gap:8px}
+ .travel-operations-apps .app-launcher-icon{width:48px;height:48px;border-radius:14px}
+ .travel-operations-apps .app-launcher-icon svg{width:27px;height:27px}
+ .travel-operations-apps .app-launcher-card-copy b{font-size:10px}
  .travel-operations-brand-lockup{gap:5px}
  .travel-operations-brand-lockup .app-launcher-wordmark{font-size:10px}
  .travel-operations-brand-lockup img{width:58px}
