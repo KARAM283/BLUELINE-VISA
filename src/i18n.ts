@@ -425,7 +425,7 @@ const englishToArabic: Record<string, string> = Object.fromEntries(
 
 function replaceDictionary(value: string, dictionary: Record<string, string>) {
   let result = value
-  for (const [source, target] of Object.entries(dictionary)) {
+  for (const [source, target] of Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length)) {
     if (source) result = result.replaceAll(source, target)
   }
   return result
