@@ -97,25 +97,16 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
   if(!supabase)return
   setLoading(true);setError('')
   try {
-   const [customerResult,fileResult,activityResult]=await Promise.all([
-    supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at').order('full_name'),
-    supabase.from('document_files').select('id,customer_id,folder,file_name,storage_bucket,storage_path,mime_type,file_size,family_member_name,source_app,uploaded_by,created_at').order('created_at',{ascending:false}),
-    supabase.from('document_activity').select('id,customer_id,file_id,action,details,created_at,actor_id').order('created_at',{ascending:false}).limit(100)
+   const [customerResult,fileResult]=await Promise.all([
+    supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at').order('full_name').limit(1000),
+    supabase.from('document_files').select('id,customer_id,folder,file_name,storage_bucket,storage_path,mime_type,file_size,family_member_name,source_app,uploaded_by,created_at').order('created_at',{ascending:false}).limit(1000)
    ])
    if(customerResult.error)throw customerResult.error
    if(fileResult.error)throw fileResult.error
-   if(activityResult.error)throw activityResult.error
    const rows=(customerResult.data??[]) as Customer[]
    const rawFiles=(fileResult.data??[]) as VaultFile[]
-   const grouped=new Map<string,string[]>()
-   for(const f of rawFiles){const arr=grouped.get(f.storage_bucket)||[];arr.push(f.storage_path);grouped.set(f.storage_bucket,arr)}
-   const urls=new Map<string,string>()
-   await Promise.all([...grouped.entries()].map(async([bucket,paths])=>{
-    const signed=await supabase!.storage.from(bucket).createSignedUrls(paths,3600)
-    for(const item of signed.data??[])if(item.signedUrl)urls.set(bucket+'|'+item.path,item.signedUrl)
-   }))
-   const hydrated=rawFiles.map(f=>({...f,signed_url:urls.get(f.storage_bucket+'|'+f.storage_path)||null}))
-   setCustomers(rows);setFiles(hydrated);setActivity((activityResult.data??[]) as ActivityRow[])
+   // Signed URLs are created only when a file is opened, never for the whole vault.
+   setCustomers(rows);setFiles(rawFiles)
    if(initialCustomer){const fresh=rows.find(c=>c.source_type===(initialCustomer.source==='visa'?'visa_case':initialCustomer.source==='employee'?'company_employee':'individual_customer')&&c.source_id===initialCustomer.id);if(fresh){setSelected(fresh);setTab('customers');setFolder('passports')}}else if(selected){const fresh=rows.find(c=>c.id===selected.id);setSelected(fresh??null)}
   }catch(e){setError(errorText(e,'تعذر تحميل مركز الوثائق. تأكد من تطبيق Migration 0015 و0016.'))}
   finally{setLoading(false)}
@@ -148,6 +139,8 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
  }
 
  useEffect(()=>{if(!supabase)return;let active=true;void(async()=>{try{await syncCustomers();if(active)await loadAll()}catch(e){if(active){setError(errorText(e,'تعذر مزامنة العملاء'));setLoading(false)}}})();return()=>{active=false}},[cases.length,initialCustomer?.source,initialCustomer?.id])
+
+ useEffect(()=>{if(!supabase||tab!=='activity')return;let active=true;void supabase.from('document_activity').select('id,customer_id,file_id,action,details,created_at,actor_id').order('created_at',{ascending:false}).limit(100).then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setActivity((data??[]) as ActivityRow[])});return()=>{active=false}},[tab])
 
  async function refresh(){if(!supabase)return;setBusy(true);try{await syncCustomers();await loadAll()}catch(e){setError(errorText(e,'فشل التحديث'))}finally{setBusy(false)}}
 
