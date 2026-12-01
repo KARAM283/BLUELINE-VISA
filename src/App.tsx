@@ -365,6 +365,11 @@ function PipelineBoard({pipelines,rows,query,onQueryChange,canManage,canCreate,c
     try{await onMove(caseId,pipelineId)}catch(err){setLocalError(err instanceof Error?err.message:'Could not move application')}
     finally{setMoving(null)}
   }
+  async function setOutcome(caseId:string,outcome:'won'|'lost'){
+    setMoving(caseId);setLocalError('')
+    try{await onSetOutcome(caseId,outcome)}catch(err){setLocalError(err instanceof Error?err.message:'Could not update application outcome')}
+    finally{setMoving(null)}
+  }
   return <section className="panel pipelines-panel">
     <div className="panel-head pipelines-heading"><div><span className="eyebrow">VISA / PIPELINES</span><h2>PIPELINES</h2><p>{rows.length} file · {pipelines.length} Pipeline</p></div>
       <div className="pipeline-tools"><div className="search-box"><Search size={16}/><input value={query} onChange={e=>onQueryChange(e.target.value)} placeholder="Search by name or case number..."/></div>
