@@ -275,6 +275,14 @@ export default function App() {
   return <div className={`app-shell${darkMode ? " dark-mode" : ""}`} lang="en" dir="ltr">
     <main className="main-area">
       <header className="topbar app-topbar">
+        {!showAppLauncher && (() => {
+          const currentApp = appItems.find(item => item.view === view)
+          if (!currentApp) return null
+          return <div className="app-current-identity" aria-label={currentApp.label}>
+            <span className="app-current-identity-icon">{appIcons[currentApp.view] ? <img src={appIcons[currentApp.view]} alt=""/> : currentApp.icon}</span>
+            <strong>{currentApp.label}</strong>
+          </div>
+        })()}
         <div className="app-topbar-navigation">
           <button className={`app-launcher-trigger${showAppLauncher ? ' active' : ''}`} type="button" onClick={() => setShowAppLauncher(true)} aria-label={isEnglish ? 'Open apps' : 'Open apps'}>
             <LayoutDashboard size={18}/><span>{isEnglish ? 'Apps' : 'Apps'}</span>
@@ -285,14 +293,6 @@ export default function App() {
               {appIcons[item.view] ? <img className="app-quick-custom-icon" src={appIcons[item.view]} alt=""/> : item.icon}<span>{item.label}</span>
             </button>)}
           </nav>
-          {!showAppLauncher && (() => {
-            const currentApp = appItems.find(item => item.view === view)
-            if (!currentApp) return null
-            return <div className="app-current-identity" aria-label={currentApp.label}>
-              <span className="app-current-identity-icon">{appIcons[currentApp.view] ? <img src={appIcons[currentApp.view]} alt=""/> : currentApp.icon}</span>
-              <strong>{currentApp.label}</strong>
-            </div>
-          })()}
         </div>
         <div className="top-actions app-top-actions">{themeToggle}<InstallAppButton isEnglish={isEnglish}/><span className="today">{new Intl.DateTimeFormat('en-GB',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" title={isEnglish ? 'Notifications' : 'Notifications'}><Bell size={18}/><i/></button><button type="button" className="top-avatar" onClick={()=>setShowMyProfile(true)} title={isEnglish ? "My profile" : "My Profile"}>{displayName.slice(0,1)}</button><button className="icon-btn app-signout" onClick={signOut} title={isEnglish ? 'Sign out' : 'Sign out'}><LogOut size={17}/></button></div>
       </header>
