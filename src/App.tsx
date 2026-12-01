@@ -737,19 +737,20 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
    const removedCompany=await client.from('companies').delete().eq('id',company.id).select('id').maybeSingle()
    if(removedCompany.error)throw removedCompany.error
    if(!removedCompany.data)throw new Error('Company was not deleted. Check your permissions.')
+   setCompanies(current=>current.filter(item=>item.id!==company.id))
+   if(openedCompany?.id===company.id){setOpenedCompany(null);setEmployees([])}
+   const cleanupWarnings:string[]=[]
    if(employeeIds.length){
     const cleanup=await client.from('document_customers').delete().eq('source_type','company_employee').in('source_id',employeeIds)
-    if(cleanup.error)throw new Error('Company deleted, but document index cleanup failed: '+cleanup.error.message)
+    if(cleanup.error)cleanupWarnings.push('Document index cleanup failed: '+cleanup.error.message)
    }
    const storageResults=await Promise.all([
     storagePaths.length?client.storage.from('employee-passports').remove(storagePaths):Promise.resolve({error:null}),
     company.logo_path?client.storage.from('company-logos').remove([company.logo_path]):Promise.resolve({error:null})
    ])
    const storageError=storageResults.find(result=>result.error)?.error
-   if(openedCompany?.id===company.id){setOpenedCompany(null);setEmployees([])}
-   setCompanies(current=>current.filter(item=>item.id!==company.id))
-   if(storageError)setCompanyNotice('Company deleted. Some stored files could not be removed: '+storageError.message)
-   else setCompanyNotice('Company and its employees were deleted successfully.')
+   if(storageError)cleanupWarnings.push('Some stored files could not be removed: '+storageError.message)
+   setCompanyNotice(cleanupWarnings.length?'Company deleted. '+cleanupWarnings.join(' · '):'Company and its employees were deleted successfully.')
   }catch(err){
    setCompanyError(err instanceof Error?err.message:'Could not delete company')
   }finally{setCompanySaving(false)}
