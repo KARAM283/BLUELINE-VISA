@@ -114,6 +114,32 @@ Deno.serve(async (req: Request) => {
       const fields: Record<string, unknown> = { name };
       if (isPerson && phone) fields.phone = [{ value: phone, primary: true, label: "work" }];
       if (isPerson && email) fields.email = [{ value: email, primary: true, label: "work" }];
+      if (isPerson) {
+        const dateOfBirth = String(body.dateOfBirth || "").trim();
+        const passportExpiryDate = String(body.passportExpiryDate || "").trim();
+        if (dateOfBirth || passportExpiryDate) {
+          const fieldResponse = await fetch("https://api.pipedrive.com/v1/personFields?api_token=" + encodeURIComponent(saved.api_token), {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(15000)
+          });
+          const fieldPayload = await fieldResponse.json().catch(() => ({}));
+          if (!fieldResponse.ok || fieldPayload?.success !== true) {
+            throw new Error(fieldPayload?.error || fieldPayload?.error_info || "Could not load Pipedrive person fields.");
+          }
+          const personFields = Array.isArray(fieldPayload.data) ? fieldPayload.data : [];
+          const normalize = (value: unknown) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+          const findField = (aliases: string[]) => personFields.find((field: any) => {
+            const labels = [field.name, field.field_name, field.label].map(normalize);
+            return labels.some((label: string) => aliases.includes(label));
+          });
+          const birthField = findField(["date of birth", "birth date", "dob"]);
+          const expiryField = findField(["passport expiry", "passport expiry date", "passport expiration", "passport expiration date"]);
+          if (dateOfBirth && birthField?.key) fields[birthField.key] = dateOfBirth;
+          if (passportExpiryDate && expiryField?.key) fields[expiryField.key] = passportExpiryDate;
+          if (dateOfBirth && !birthField?.key) console.warn("Pipedrive Date of Birth person field was not found.");
+          if (passportExpiryDate && !expiryField?.key) console.warn("Pipedrive Passport Expiry person field was not found.");
+        }
+      }
       if (!isPerson && address) fields.address = address;
       const endpoint = isPerson ? "persons" : "organizations";
       const response = await fetch("https://api.pipedrive.com/v1/" + endpoint + "?api_token=" + encodeURIComponent(saved.api_token), {
