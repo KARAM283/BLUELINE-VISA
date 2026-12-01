@@ -1966,6 +1966,49 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 }
 
 
+/* Main launcher: center the app row vertically and anchor Blue Line branding at the bottom */
+.app-shell .app-launcher-page{
+  min-height:calc(100vh - 76px);
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+}
+.app-shell .app-launcher-grid{
+  margin-top:auto;
+  margin-bottom:auto;
+  flex:0 0 auto;
+}
+.app-shell .app-launcher-watermark{
+  flex:0 0 auto !important;
+  min-height:clamp(125px,18vh,190px);
+  margin-top:0;
+  margin-bottom:0;
+  padding-top:12px;
+  padding-bottom:12px;
+}
+.app-shell .app-launcher-footer{
+  flex:0 0 auto;
+  margin-top:0;
+  padding-top:8px;
+}
+@media(max-width:760px){
+  .app-shell .app-launcher-page{
+    min-height:calc(100dvh - 64px);
+    padding-top:24px;
+    padding-bottom:14px;
+  }
+  .app-shell .app-launcher-grid{
+    margin-top:auto;
+    margin-bottom:auto;
+  }
+  .app-shell .app-launcher-watermark{
+    min-height:105px;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .app-shell .app-launcher-footer{padding-top:6px}
+}
+
 /* Keep the opened application's icon and name at the far left of the top bar */
 .app-shell .app-current-identity{
   order:0;
