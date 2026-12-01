@@ -15,6 +15,7 @@ import InstallAppButton from './InstallAppButton'
 import PipedriveWorkspace from './PipedriveWorkspace'
 import CustomerGlobalSearch from './CustomerGlobalSearch'
 import GlobalWorkspaceSearch from './GlobalWorkspaceSearch'
+import { cleanupDemoData } from './cleanupDemoData'
 
 const pipelineColors = ['#64748b', '#2563eb', '#8b5cf6', '#d97706', '#059669', '#0d9488', '#be123c']
 const money = (n: number) => new Intl.NumberFormat('en-US').format(n)
@@ -67,6 +68,11 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('blue-line-theme', darkMode ? 'dark' : 'light')
   }, [darkMode])
+  useEffect(() => {
+    if (!session?.user || !supabase || role !== 'admin') return
+    void cleanupDemoData().catch(error => console.error('Demo data cleanup failed:', error))
+  }, [session?.user?.id, role])
+
   useEffect(() => {
     if (!session || !supabase) { setAppIcons({}); return }
     let active = true
