@@ -2093,3 +2093,13 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
 .dark-mode .pipeline-outcome-actions .outcome-won:hover,.dark-mode .pipeline-outcome-actions .outcome-won.is-active{background:#15803d;border-color:#15803d;color:#fff}
 .dark-mode .pipeline-outcome-actions .outcome-lost{background:#431c28;border-color:#713044;color:#fda4af}
 .dark-mode .pipeline-outcome-actions .outcome-lost:hover,.dark-mode .pipeline-outcome-actions .outcome-lost.is-active{background:#be123c;border-color:#be123c;color:#fff}
+
+/* Customer Documents folder actions */
+.documents-customer-row-wrap{display:flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:12px;margin:3px 0;padding:2px 4px;transition:background .18s,border-color .18s}
+.documents-customer-row-wrap:hover,.documents-customer-row-wrap.active{background:var(--accent-soft,rgba(45,115,210,.1));border-color:var(--border)}
+.documents-customer-row-wrap .documents-customer-row{flex:1;min-width:0;border:0!important;background:transparent!important;transform:none!important}
+.documents-customer-delete{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;opacity:.65;transition:all .18s}
+.documents-customer-row-wrap:hover .documents-customer-delete{opacity:1}
+.documents-customer-delete:hover{color:#ef4444;background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.22)}
+.documents-customer-delete:disabled{opacity:.35;cursor:not-allowed}
+.app-shell.dark-mode .documents-customer-row-wrap:hover,.app-shell.dark-mode .documents-customer-row-wrap.active{background:#203b59;border-color:#385b80}
