@@ -442,14 +442,32 @@ function NewCaseModal({onClose,onCreated,userId}:{onClose:()=>void;onCreated:(cr
   if(result.error||!result.data){setError(result.error?.message||'Could not create application');setBusy(false);return}
   const uploadItems=uploadFiles.map(file=>{const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^\\.+/,'').slice(-100)||'attachment';return {file,path:result.data.id+'/'+crypto.randomUUID()+'-'+safeName}})
   const uploadedPaths:string[]=[]
+  let vaultPath:string|null=null
+  let vaultFileId:string|null=null
   try{
    const uploadResults=await Promise.allSettled(uploadItems.map(async item=>{const uploaded=await client.storage.from('visa-case-documents').upload(item.path,item.file,{contentType:item.file.type,upsert:false});if(uploaded.error)throw new Error(item.file.name+': '+uploaded.error.message);uploadedPaths.push(item.path)}));const failedUpload=uploadResults.find(result=>result.status==='rejected');if(failedUpload?.status==='rejected')throw failedUpload.reason
    if(uploadItems.length){const saved=await client.from('case_documents').insert(uploadItems.map(item=>({case_id:result.data.id,document_type_id:null,storage_path:item.path,original_filename:item.file.name,mime_type:item.file.type,uploaded_by:userId})));if(saved.error)throw saved.error}
+   if(passportFile){
+    const customer=await client.from('document_customers').upsert({source_type:'visa_case',source_id:result.data.id,full_name:fullName,phone:phone.trim()||null,company_name:null},{onConflict:'source_type,source_id'}).select('id').single()
+    if(customer.error||!customer.data)throw customer.error||new Error('Could not create the customer Documents profile.')
+    const safePassportName=passportFile.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^\\.+/,'').slice(-100)||'passport'
+    vaultPath=customer.data.id+'/passports/'+crypto.randomUUID()+'-'+safePassportName
+    const vaultUpload=await client.storage.from('workspace-documents').upload(vaultPath,passportFile,{contentType:passportFile.type,upsert:false})
+    if(vaultUpload.error)throw vaultUpload.error
+    const vaultMeta=await client.from('document_files').insert({customer_id:customer.data.id,folder:'passports',file_name:passportFile.name,storage_bucket:'workspace-documents',storage_path:vaultPath,mime_type:passportFile.type,file_size:passportFile.size,source_app:'VISA',source_record_id:result.data.id,uploaded_by:userId}).select('id').single()
+    if(vaultMeta.error||!vaultMeta.data)throw vaultMeta.error||new Error('Could not register the passport in Documents.')
+    vaultFileId=vaultMeta.data.id
+    await client.from('document_activity').insert({customer_id:customer.data.id,file_id:vaultFileId,actor_id:userId,action:'upload',details:{file_name:passportFile.name,folder:'passports',source_app:'VISA'}})
+   }
    setBusy(false);onCreated(result.data as VisaCase)
   }catch(err){
+   if(vaultFileId)await client.from('document_files').delete().eq('id',vaultFileId)
+   if(vaultPath)await client.storage.from('workspace-documents').remove([vaultPath])
    if(uploadedPaths.length)await client.storage.from('visa-case-documents').remove(uploadedPaths)
+   await client.from('case_documents').delete().eq('case_id',result.data.id)
    await client.from('visa_cases').delete().eq('id',result.data.id)
-   setError('The application could not be created.'+(err instanceof Error?': '+err.message:''));setBusy(false)
+   setError('The application could not be created.'+(err instanceof Error?': '+err.message:''))
+   setBusy(false)
   }
  }
  return createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy&&!ocrBusy)onClose()}}><form className="modal-card case-create-modal" onSubmit={submit}>
@@ -694,6 +712,46 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
   }catch(err){
    if(uploadedPath)await client.storage.from('company-logos').remove([uploadedPath])
    setCompanyError(err instanceof Error?err.message:'Could not save company details')
+  }finally{setCompanySaving(false)}
+ }
+
+ async function deleteCompany(company:CompanyDisplay){
+  const client=supabase
+  if(!client||companySaving)return
+  const confirmed=await appConfirm('Delete company "'+company.name+'" and all employees registered under it? Their company passports, profile photos, attachments, and company logo will also be removed.')
+  if(!confirmed)return
+  setCompanySaving(true);setCompanyError('');setCompanyNotice('')
+  try{
+   const employeesResult=await client.from('company_employees').select('id,passport_path,profile_photo_path').eq('company_id',company.id)
+   if(employeesResult.error)throw employeesResult.error
+   const employeeRows=employeesResult.data??[]
+   const employeeIds=employeeRows.map(row=>row.id)
+   let attachmentPaths:string[]=[]
+   if(employeeIds.length){
+    const attachments=await client.from('company_employee_attachments').select('file_path').in('employee_id',employeeIds)
+    if(attachments.error)throw attachments.error
+    attachmentPaths=(attachments.data??[]).map(row=>row.file_path).filter(Boolean)
+   }
+   const employeePaths=employeeRows.flatMap(row=>[row.passport_path,row.profile_photo_path].filter((path):path is string=>Boolean(path)))
+   const storagePaths=[...new Set([...employeePaths,...attachmentPaths].filter(Boolean))]
+   const removedCompany=await client.from('companies').delete().eq('id',company.id).select('id').maybeSingle()
+   if(removedCompany.error)throw removedCompany.error
+   if(!removedCompany.data)throw new Error('Company was not deleted. Check your permissions.')
+   if(employeeIds.length){
+    const cleanup=await client.from('document_customers').delete().eq('source_type','company_employee').in('source_id',employeeIds)
+    if(cleanup.error)throw new Error('Company deleted, but document index cleanup failed: '+cleanup.error.message)
+   }
+   const storageResults=await Promise.all([
+    storagePaths.length?client.storage.from('employee-passports').remove(storagePaths):Promise.resolve({error:null}),
+    company.logo_path?client.storage.from('company-logos').remove([company.logo_path]):Promise.resolve({error:null})
+   ])
+   const storageError=storageResults.find(result=>result.error)?.error
+   if(openedCompany?.id===company.id){setOpenedCompany(null);setEmployees([])}
+   setCompanies(current=>current.filter(item=>item.id!==company.id))
+   if(storageError)setCompanyNotice('Company deleted. Some stored files could not be removed: '+storageError.message)
+   else setCompanyNotice('Company and its employees were deleted successfully.')
+  }catch(err){
+   setCompanyError(err instanceof Error?err.message:'Could not delete company')
   }finally{setCompanySaving(false)}
  }
 
@@ -983,6 +1041,7 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
         <div className="company-directory-actions">
          <button type="button" className="secondary-btn" onClick={()=>startCompanyForm(company)}><Settings2 size={15}/> تعديل البيانات</button>
          <button type="button" className="primary-btn" onClick={()=>{setOpenedCompany(company);setEmployeesSectionOpen(false);setEmployeeError('')}}>فتح الشركة <ArrowLeft size={15}/></button>
+         <button type="button" className="icon-btn" style={{color:'var(--danger,#dc2626)',border:'1px solid currentColor'}} title="Delete company" aria-label={'Delete company '+company.name} onClick={()=>void deleteCompany(company)} disabled={companySaving}><Trash2 size={16}/></button>
         </div>
        </article>)}
       </div>:<div className="empty-state" style={{marginTop:20,padding:28}}><Building2 size={28}/><b>{companySearch?'No matching results':'No companies registered yet'}</b><span>{companySearch?'Try a different name, number, or location.':'Select Add Company to register the first company in the directory.'}</span></div>}
