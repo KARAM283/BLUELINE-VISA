@@ -2067,3 +2067,14 @@ body:has(.app-shell.dark-mode),body:has(.auth-page.dark-mode),#root:has(.app-she
   .app-shell .app-quick-nav{justify-content:center}
   .app-shell .app-top-actions{margin-left:0}
 }
+
+
+/* App update action beside the install control */
+.install-app-wrap{display:flex;align-items:center;gap:7px;position:relative}
+.refresh-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid var(--border,#dbe3ed);border-radius:9px;background:var(--surface,#fff);color:var(--text,#23364d);font:inherit;font-size:11px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.refresh-app-btn:hover:not(:disabled){border-color:var(--accent,#347ac5);color:var(--accent,#347ac5);background:var(--accent-soft,rgba(45,115,210,.08))}
+.refresh-app-btn:disabled{opacity:.7;cursor:wait}
+.refresh-app-spinning{animation:refresh-app-spin .8s linear infinite}
+@keyframes refresh-app-spin{to{transform:rotate(360deg)}}
+.dark-mode .refresh-app-btn{background:#17263a;border-color:#30445e;color:#e7edf5}
+@media(max-width:760px){.refresh-app-btn{min-height:31px;padding:0 8px;font-size:10px;gap:5px}}
