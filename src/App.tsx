@@ -259,7 +259,7 @@ export default function App() {
   async function signOut() { if (supabase && session?.user.id) await supabase.from('employee_presence').upsert({user_id:session.user.id,is_online:false,last_seen_at:new Date().toISOString(),updated_at:new Date().toISOString(),current_section:view,current_action:'Signed out'}); await supabase?.auth.signOut() }
 
   if (!isSupabaseConfigured) return <SetupScreen />
-  if (authInitializing) return <main className={`auth-page${darkMode ? " dark-mode" : ""}`}><div className="auth-card"><div className="loading-card">جارٍ التحقق من جلسة الدخول...</div></div></main>
+  if (authInitializing) return <main className={`auth-page${darkMode ? " dark-mode" : ""}`}><div className="auth-card"><div className="loading-card">Verifying your session...</div></div></main>
   if (!session) return <main className={`auth-page${darkMode ? " dark-mode" : ""}`} lang="en" dir="ltr"><div className="auth-card"><div className="auth-language">{themeToggle}<InstallAppButton isEnglish={isEnglish}/></div><div className="auth-copy"><span className="eyebrow">BLUE LINE TRAVEL</span><h1>Visa case management,<br/><em>made clearer.</em></h1><p>منصة داخلية لمتابعة معاملات التأشيرات والوثائق والمراحل التشغيلية.</p></div><form onSubmit={signIn} className="auth-form"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="name@blueline-iq.com" /></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="••••••••" /></label>{error && <div className="error-line">{error}</div>}<button className="primary-btn" disabled={authBusy}>{authBusy?'Signing in...':'Sign in'}<ArrowLeft size={18}/></button></form><div className="auth-foot"><ShieldCheck size={15}/> For Blue Line Travel staff only</div></div><div className="auth-aside" onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--mx",`${((e.clientX-r.left)/r.width-.5)*22}px`);e.currentTarget.style.setProperty("--my",`${((e.clientY-r.top)/r.height-.5)*22}px`)}} onPointerLeave={e=>{e.currentTarget.style.setProperty("--mx","0px");e.currentTarget.style.setProperty("--my","0px")}}><div className="orb orb-one"/><div className="orb orb-two"/><div className="travel-scene" aria-hidden="true"><div className="travel-grid"/><div className="travel-moon"/><div className="travel-route"><svg viewBox="0 0 700 420" preserveAspectRatio="none"><path d="M40 330 C145 255 180 365 285 260 S430 100 545 170 S610 80 665 45"/></svg><span className="route-dot route-dot-one"/><span className="route-dot route-dot-two"/></div><div className="neon-plane"><Plane size={62} strokeWidth={1.35}/></div><div className="neon-palm palm-one"><Trees size={100} strokeWidth={1.1}/></div><div className="neon-palm palm-two"><Trees size={72} strokeWidth={1.1}/></div><div className="neon-luggage"><Luggage size={39} strokeWidth={1.3}/></div><div className="neon-compass"><Compass size={35} strokeWidth={1.25}/></div><div className="neon-pin"><MapPin size={25}/></div><div className="neon-globe"><Globe2 size={30}/></div><div className="travel-horizon"/></div><div className={`aside-content ${isEnglish ? "aside-content-en" : "aside-content-ar"}`} lang={isEnglish ? "en" : "ar"} dir={isEnglish ? "ltr" : "rtl"}><span>{isEnglish ? "VISA OPERATIONS / 01" : "VISA OPERATIONS / 01"}</span><h2>{isEnglish ? <>Every journey<br/><em>starts with a clear path.</em></> : <>Every journey<br/><em>starts with a clear path.</em></>}</h2><p>{isEnglish ? "Seamless visa operations, from the first conversation to the final decision." : "Seamless visa operations, from first contact to final decision."}</p><div className="aside-stats"><div><b>01</b><small>{isEnglish ? "One file per application" : "A separate file for every application"}</small></div><div><b>02</b><small>{isEnglish ? "Track every stage" : "Track every stage"}</small></div><div><b>03</b><small>{isEnglish ? "Role-based access" : "Role-based access"}</small></div></div></div></div></main>
 
   const appItems = [
@@ -874,13 +874,13 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
  if(selected?.id==='customers')return <section className="panel" style={{minHeight:360,padding:32}}>
   <button type="button" className="secondary-btn" onClick={()=>{setActiveApp(null);setCustomerSection(null);setOpenedCompany(null)}}><ArrowLeft size={16}/> Back to Travel Operations</button>
   <div className="panel-head" style={{alignItems:'flex-start',marginTop:28}}>
-   <div><span className="eyebrow">CUSTOMERS / ORGANIZATION</span><h2 style={{fontSize:28,marginTop:10}}>Customers - Organization</h2><p style={{marginTop:8}}>إدارة الشركات والعملاء الأفراد خارج الشركات.</p></div>
+   <div><span className="eyebrow">CUSTOMERS / ORGANIZATION</span><h2 style={{fontSize:28,marginTop:10}}>Customers - Organization</h2><p style={{marginTop:8}}>Manage companies and independent customers.</p></div>
    <div className="metric-icon tone-blue"><Building2 size={27}/></div>
   </div>
   <CustomerGlobalSearch isEnglish={isEnglish}/>
   {customerSection ? <div className="panel" style={{marginTop:28,padding:24,minHeight:180}}>
    {openedCompany ? <>
-    <button type="button" className="secondary-btn" onClick={()=>{setOpenedCompany(null);setEmployees([]);setEmployeeFormOpen(false);setEmployeesSectionOpen(false);setEmployeeError('')}}><ArrowLeft size={15}/> رجوع إلى الشركات</button>
+    <button type="button" className="secondary-btn" onClick={()=>{setOpenedCompany(null);setEmployees([]);setEmployeeFormOpen(false);setEmployeesSectionOpen(false);setEmployeeError('')}}><ArrowLeft size={15}/> Back to companies</button>
     <div style={{display:'flex',alignItems:'center',gap:22,flexWrap:'wrap',marginTop:26,padding:'24px 8px',borderBottom:'1px solid var(--border)'}}>
      <div style={{width:112,height:112,borderRadius:18,background:'#fff',border:'1px solid var(--border)',display:'grid',placeItems:'center',padding:12,flexShrink:0}}>
       {openedCompany.logo_url?<img src={openedCompany.logo_url} alt={'Logo '+openedCompany.name} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<Building2 size={48} color="var(--muted)"/>}
@@ -936,10 +936,10 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
     </form></div>,document.body)}
     </div>}
    </> : <>
-    <button type="button" className="secondary-btn" onClick={()=>{setCustomerSection(null);setShowCompanyForm(false);setSelectedIndividualCustomer(null);setIndividualCustomerSearch('')}}><ArrowLeft size={15}/> رجوع إلى الأقسام</button>
+    <button type="button" className="secondary-btn" onClick={()=>{setCustomerSection(null);setShowCompanyForm(false);setSelectedIndividualCustomer(null);setIndividualCustomerSearch('')}}><ArrowLeft size={15}/> Back to sections</button>
     {customerSection==='companies' ? <>
      <div className="panel-head" style={{marginTop:24,alignItems:'center',gap:16,flexWrap:'wrap'}}>
-      <div><h3 style={{fontSize:24}}>Companies</h3><p style={{color:'var(--muted)',marginTop:6}}>دليل الشركات والمؤسسات المسجلة.</p></div>
+      <div><h3 style={{fontSize:24}}>Companies</h3><p style={{color:'var(--muted)',marginTop:6}}>Directory of registered companies and organizations.</p></div>
       <button type="button" className="primary-btn" onClick={()=>startCompanyForm(null)}><Plus size={17}/> Add Company</button>
      </div>
      <div className="company-search-wrap">
@@ -949,7 +949,7 @@ function TravelOperationsWorkspace({isEnglish,initialCustomer}:{isEnglish:boolea
      </div>
      {companyNotice&&<div className="success-line" style={{marginTop:14}}>{companyNotice}</div>}{pipedriveNotice&&<div className={pipedriveNoticeError?"error-line":"success-line"} style={{marginTop:14}}>{pipedriveNotice}</div>}
      {companyError&&<div className="error-line" style={{marginTop:14}}>{companyError}</div>}
-     {companiesLoading?<div className="loading-card" style={{marginTop:20}}>جارٍ تحميل الشركات...</div>:
+     {companiesLoading?<div className="loading-card" style={{marginTop:20}}>Loading companies...</div>:
       filteredCompanies.length?<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(250px,1fr))',gap:18,marginTop:22}}>
        {filteredCompanies.map(company=><article className="company-directory-card" key={company.id}>
         <div className="company-directory-logo">{company.logo_url?<img src={company.logo_url} alt={'Logo '+company.name}/>:<Building2 size={54} strokeWidth={1.35}/>}</div>
