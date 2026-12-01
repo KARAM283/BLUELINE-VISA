@@ -78,6 +78,17 @@ export default function InstallAppButton({ isEnglish }: { isEnglish: boolean }) 
 
   return (
     <div className="install-app-wrap">
+      <button
+        type="button"
+        className="refresh-app-btn"
+        onClick={refreshApp}
+        disabled={updating}
+        title="Check for updates and refresh the app"
+        aria-label="Update app"
+      >
+        <RefreshCw size={15} className={updating ? 'refresh-app-spinning' : ''} />
+        <span>{updating ? 'Updating…' : 'Update app'}</span>
+      </button>
       <button type="button" className={installed ? 'install-app-btn installed' : 'install-app-btn'} onClick={install} title={isEnglish ? 'Install Blue Line Visa' : 'Install Blue Line Visa'} aria-label={isEnglish ? 'Install app' : 'Install app'}>
         <Download size={16} />
         <span>{installed ? (isEnglish ? 'Installed' : 'Installed') : (isEnglish ? 'Install app' : 'Install app')}</span>
