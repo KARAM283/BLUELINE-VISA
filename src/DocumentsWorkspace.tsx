@@ -13,8 +13,8 @@ const errorText=(value:unknown,fallback:string)=>{
  return value instanceof Error?value.message:fallback
 }
 const allowed=new Set(['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
-const sourceLabel=(type:Customer['source_type'])=>type==='visa_case'?'VISA':type==='company_employee'?'موظف شركة':'عميل مستقل'
-const folderLabel=(folder:VaultFile['folder'])=>folder==='passports'?'جوازات السفر':'مستندات أخرى'
+const sourceLabel=(type:Customer['source_type'])=>type==='visa_case'?'VISA':type==='company_employee'?'Company employee':'Independent customer'
+const folderLabel=(folder:VaultFile['folder'])=>folder==='passports'?'Passports':'Other documents'
 
 
 const demoEscape=(value:string)=>value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]||c))
@@ -218,17 +218,17 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
  const actionLabel=(action:string)=>({upload:'رفع ملف',edit:'تعديل ملف',delete:'حذف ملف',download:'تنزيل ملف'}[action]||action)
  const passportCount=files.filter(f=>f.customer_id===selected?.id&&f.folder==='passports').length
  const otherCount=files.filter(f=>f.customer_id===selected?.id&&f.folder==='other_documents').length
- if(!supabase)return <section className="panel"><div className="empty-state"><AlertCircle/><b>Supabase غير متصل</b></div></section>
+ if(!supabase)return <section className="panel"><div className="empty-state"><AlertCircle/><b>Supabase is not connected</b></div></section>
 
  return <section className="panel documents-panel central-documents">
   <div className="documents-hero">
    <div className="documents-hero-copy"><span className="eyebrow">BLUE LINE / DOCUMENT CENTER</span><h2>مركز الوثائق</h2><p>كل مستندات عملائك في مكان واحد، منظمة وآمنة وسهلة الوصول.</p></div>
-   <div className="documents-hero-actions"><button className="secondary-btn" onClick={()=>void (async()=>{if(!supabase)return;setBusy(true);setError('');setNotice('');try{await syncCustomers();const {data,error}=await supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at');if(error)throw error;const result=await seedDemoDocuments(supabase,data as Customer[],userId);setNotice('تم إنشاء '+result.created+' مرفق تجريبي لـ '+result.customers+' عميل.');await loadAll()}catch(e){setError(errorText(e,'تعذر إنشاء مرفقات Demo'))}finally{setBusy(false)}})()} disabled={busy||loading}><UploadCloud size={15}/> إضافة مرفقات Demo</button><button className="secondary-btn" onClick={()=>void refresh()} disabled={busy||loading}><RefreshCw size={15}/> تحديث</button></div>
+   <div className="documents-hero-actions"><button className="secondary-btn" onClick={()=>void (async()=>{if(!supabase)return;setBusy(true);setError('');setNotice('');try{await syncCustomers();const {data,error}=await supabase.from('document_customers').select('id,source_type,source_id,full_name,phone,company_name,created_at');if(error)throw error;const result=await seedDemoDocuments(supabase,data as Customer[],userId);setNotice('تم إنشاء '+result.created+' مرفق تجريبي لـ '+result.customers+' عميل.');await loadAll()}catch(e){setError(errorText(e,'تعذر إنشاء مرفقات Demo'))}finally{setBusy(false)}})()} disabled={busy||loading}><UploadCloud size={15}/> إضافة مرفقات Demo</button><button className="secondary-btn" onClick={()=>void refresh()} disabled={busy||loading}><RefreshCw size={15}/> Refresh</button></div>
   </div>
   <div className="documents-overview">
    <article><span className="documents-overview-icon"><Users size={18}/></span><div><small>إجمالي العملاء</small><b>{customers.length.toLocaleString('en-US')}</b></div></article>
    <article><span className="documents-overview-icon"><FolderOpen size={18}/></span><div><small>جوازات العميل المحدد</small><b>{passportCount.toLocaleString('en-US')}</b></div></article>
-   <article><span className="documents-overview-icon"><File size={18}/></span><div><small>مستندات أخرى</small><b>{otherCount.toLocaleString('en-US')}</b></div></article>
+   <article><span className="documents-overview-icon"><File size={18}/></span><div><small>Other documents</small><b>{otherCount.toLocaleString('en-US')}</b></div></article>
    <article><span className="documents-overview-icon"><ShieldCheck size={18}/></span><div><small>حماية الملفات</small><b>مخزن خاص</b></div></article>
   </div>
   <div className="documents-tabs"><button className={tab==='customers'?'active':''} onClick={()=>setTab('customers')}><Users size={16}/> ملفات العملاء <span>{customers.length}</span></button><button className={tab==='activity'?'active':''} onClick={()=>setTab('activity')}><Activity size={16}/> آخر النشاطات</button></div>
@@ -241,7 +241,7 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
    </aside>
    <div className="documents-customer-detail">
     {selected?<><div className="documents-profile-head"><div className="documents-profile-identity"><span className="documents-profile-avatar">{selected.full_name.trim().charAt(0).toUpperCase()}</span><div><span className="eyebrow">{sourceLabel(selected.source_type)}</span><h3>{selected.full_name}</h3><p>{[selected.company_name,selected.phone].filter(Boolean).join(' · ')||'بيانات العميل'}</p></div></div><span className="documents-private-tag"><ShieldCheck size={14}/> ملفات خاصة</span></div>
-     <div className="documents-folder-tabs"><button className={folder==='passports'?'active':''} onClick={()=>setFolder('passports')}><FolderOpen size={17}/> جوازات السفر <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='passports').length}</small></button><button className={folder==='other_documents'?'active':''} onClick={()=>setFolder('other_documents')}><Folder size={17}/> مستندات أخرى <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='other_documents').length}</small></button></div>
+     <div className="documents-folder-tabs"><button className={folder==='passports'?'active':''} onClick={()=>setFolder('passports')}><FolderOpen size={17}/> Passports <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='passports').length}</small></button><button className={folder==='other_documents'?'active':''} onClick={()=>setFolder('other_documents')}><Folder size={17}/> Other documents <small>{files.filter(f=>f.customer_id===selected.id&&f.folder==='other_documents').length}</small></button></div>
      {folder==='passports'&&<label className="documents-family-field">اسم صاحب الجواز (اختياري، لدعم جوازات أفراد العائلة)<input value={familyMember} onChange={e=>setFamilyMember(e.target.value)} placeholder="مثلاً: أحمد محمد"/></label>}
      <label className="documents-upload-zone"><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" disabled={busy} onChange={e=>{void uploadFiles(e.target.files);e.currentTarget.value=''}}/><UploadCloud size={24}/><b>{busy?'جارٍ تنفيذ العملية...':'اضغط لاختيار الملفات أو اسحبها هنا'}</b><small>PDF، الصور، Word وExcel · حتى 20 MB للملف الواحد</small></label>
      <div className="documents-files-head"><b>{folderLabel(folder)}</b><span>{selectedFiles.length} ملف</span></div>
@@ -249,6 +249,6 @@ export default function DocumentsWorkspace({cases,userId,initialCustomer}:{cases
     </>:<div className="empty-state documents-empty"><Users size={28}/><b>اختر ملف عميل</b><span>تظهر هنا ملفات عملاء VISA وموظفي الشركات والعملاء المستقلين.</span></div>}
    </div>
   </div>}
-  {editing&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setEditing(null)}}><section className="modal-card documents-edit-modal"><div className="modal-head"><div><span className="eyebrow">EDIT DOCUMENT</span><h2>تعديل بيانات الملف</h2></div><button className="icon-btn" onClick={()=>setEditing(null)}><X size={18}/></button></div><label>اسم الملف<input value={editName} onChange={e=>setEditName(e.target.value)}/></label><label>المجلد<select value={editFolder} onChange={e=>setEditFolder(e.target.value as VaultFile['folder'])}><option value="passports">جوازات السفر</option><option value="other_documents">مستندات أخرى</option></select></label><div className="modal-actions"><button className="secondary-btn" onClick={()=>setEditing(null)}>إلغاء</button><button className="primary-btn" onClick={()=>void saveEdit()} disabled={busy||!editName.trim()}><Check size={15}/> حفظ</button></div></section></div>}
+  {editing&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setEditing(null)}}><section className="modal-card documents-edit-modal"><div className="modal-head"><div><span className="eyebrow">EDIT DOCUMENT</span><h2>تعديل بيانات الملف</h2></div><button className="icon-btn" onClick={()=>setEditing(null)}><X size={18}/></button></div><label>اسم الملف<input value={editName} onChange={e=>setEditName(e.target.value)}/></label><label>المجلد<select value={editFolder} onChange={e=>setEditFolder(e.target.value as VaultFile['folder'])}><option value="passports">Passports</option><option value="other_documents">Other documents</option></select></label><div className="modal-actions"><button className="secondary-btn" onClick={()=>setEditing(null)}>Cancel</button><button className="primary-btn" onClick={()=>void saveEdit()} disabled={busy||!editName.trim()}><Check size={15}/> Save</button></div></section></div>}
  </section>
 }
