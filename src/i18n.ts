@@ -450,7 +450,6 @@ export function useLanguage() {
       }
 
       document.querySelectorAll<HTMLElement>('[placeholder],[title],[aria-label]').forEach(element => {
-        if (element.matches('input,textarea,[contenteditable="true"],[data-user-content]')) return
         const records = originalAttrs.get(element) ?? new Map()
         for (const attr of ['placeholder', 'title', 'aria-label']) {
           const current = element.getAttribute(attr)
