@@ -3,6 +3,15 @@ import { useEffect } from 'react'
 export type Language = 'ar' | 'en'
 
 const translations: Record<string, string> = Object.fromEntries([
+  ["تأكيد حذف Pipeline \"${pipelineName}\"؟ لا يمكن حذفها إذا تحتوي على معاملات.", "Delete pipeline \"${pipelineName}\"? Pipelines containing applications cannot be deleted."],
+  ["تأكيد حذف معاملة \"${item.customer_full_name}\"؟ سيتم حذف بياناتها ومرفقاتها نهائياً.", "Delete application \"${item.customer_full_name}\"? Its data and attachments will be permanently deleted."],
+  ["البحث عن الرحلات ومقارنة الأسعار حسب ميزانية العميل.", "Search flights and compare fares against the customer's budget."],
+  ["تعذرت قراءة الملف", "Could not read the file"],
+  ["اقرأ الجواز أو أدخل اسم الموظف.", "Scan the passport or enter the employee's name."],
+  ["العودة إلى Travel Operations", "Back to Travel Operations"],
+  ["اعثر على أفضل الرحلات حسب ميزانية العميل.", "Find the best flights within the customer's budget."],
+  ["إذا لم تظهر نافذة التثبيت، افتح قائمة Edge وابحث عن «تثبيت Blue Line Visa» أو «تثبيت هذا الموقع كتطبيق».", "If the install prompt does not appear, open the Edge menu and select “Install Blue Line Visa” or “Install this site as an app”."],
+  ["فتح جهة اتصال ${p.name} في Pipedrive", "Open ${p.name}'s contact in Pipedrive"],
   ["البحث عن الرحلات ومقارنة الأسعار حسب ميزانية العميل.", "Search flights and compare prices based on the customer's budget."],
   ["تعذر قراءة الملف", "Could not read file"],
   [" — تگدر تدخل البيانات يدوياً.", " — You can enter the details manually."],
