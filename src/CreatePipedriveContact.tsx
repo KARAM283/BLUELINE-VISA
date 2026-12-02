@@ -48,7 +48,7 @@ export default function CreatePipedriveContact() {
       <div style={{padding:15,borderRadius:12,background:'var(--surface-soft)',color:'var(--muted)',fontSize:13}}>The system automatically assigns the next available name: <strong style={{color:'var(--text)'}}>{prefix}, {prefix}1, {prefix}2...</strong></div>
       {error&&<div className="error-line">{error}</div>}
       {created&&<div className="success-line" style={{display:'flex',alignItems:'center',gap:10}}><CheckCircle2 size={19}/><span>Created <strong>{created.name}</strong> in Pipedrive · ID {created.id} · {created.phone}</span></div>}
-      <button className="primary-btn" type="submit" disabled={busy||phone.trim().replace(/\\D/g,'').length<5} style={{justifyContent:'center',minHeight:50}}>{busy?<><LoaderCircle size={18} className="spin"/>Creating contact...</>:<><Plus size={18}/>CREATE CONTACT</>}</button>
+      <button className="primary-btn" type="submit" disabled={busy||phone.trim().replace(/\D/g,'').length<5} style={{justifyContent:'center',minHeight:50}}>{busy?<><LoaderCircle size={18} className="spin"/>Creating contact...</>:<><Plus size={18}/>CREATE CONTACT</>}</button>
     </form>
   </section>
 }
