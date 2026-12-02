@@ -14,6 +14,7 @@ import DashboardEmployees from './DashboardEmployees'
 import { useLanguage } from './i18n'
 import InstallAppButton from './InstallAppButton'
 import PipedriveWorkspace from './PipedriveWorkspace'
+import CreatePipedriveContact from './CreatePipedriveContact'
 import CustomerGlobalSearch from './CustomerGlobalSearch'
 import GlobalWorkspaceSearch from './GlobalWorkspaceSearch'
 import { cleanupDemoData } from './cleanupDemoData'
@@ -56,7 +57,7 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
-  const [view, setView] = useState<'overview' | 'cases' | 'documents' | 'travel-operations' | 'employees' | 'settings' | 'pipedrive'>('overview')
+  const [view, setView] = useState<'overview' | 'cases' | 'documents' | 'travel-operations' | 'employees' | 'settings' | 'pipedrive' | 'create-contact'>('overview')
   const [showNew, setShowNew] = useState(false)
   const [selectedCase, setSelectedCase] = useState<VisaCase | null>(null)
   const [query, setQuery] = useState('')
@@ -195,7 +196,7 @@ export default function App() {
     const userId = session.user.id
     const updatePresence = async () => {
       const section = view
-      const action = section === 'cases' ? 'Track VISA applications' : section === 'travel-operations' ? 'Travel, customer, and company operations' : section === 'documents' ? 'Document management' : section === 'pipedrive' ? 'Manage contacts' : section === 'employees' ? 'Manage employees' : section === 'settings' ? 'System settings' : 'Overview'
+      const action = section === 'cases' ? 'Track VISA applications' : section === 'travel-operations' ? 'Travel, customer, and company operations' : section === 'documents' ? 'Document management' : section === 'pipedrive' || section === 'create-contact' ? 'Create Pipedrive contacts' : section === 'employees' ? 'Manage employees' : section === 'settings' ? 'System settings' : 'Overview'
       await supabase!.from('employee_presence').upsert({ user_id:userId, is_online:true, last_seen_at:new Date().toISOString(), current_section:section, current_action:action, updated_at:new Date().toISOString() })
     }
     void updatePresence()
@@ -288,6 +289,7 @@ export default function App() {
     { view: 'documents' as const, label: isEnglish ? 'Documents' : 'Documents', icon: <FileText size={22}/>, description: isEnglish ? 'Manage files and documents' : 'Manage files and documents', visible: role !== 'visa_creator' },
     { view: 'travel-operations' as const, label: 'Travel Operations', icon: <Plane size={22}/>, description: isEnglish ? 'Travel operations workspace' : 'Travel operations workspace', visible: role !== 'visa_creator' },
     { view: 'pipedrive' as const, label: 'Pipedrive', icon: <ExternalLink size={22}/>, description: isEnglish ? 'Contacts and organizations' : 'Contacts and organizations', visible: role === 'admin' },
+    { view: 'create-contact' as const, label: 'CREATE PIPEDRIVE CONTACT', icon: <Users size={22}/>, description: 'Create a short contact directly in Pipedrive', visible: true },
     { view: 'employees' as const, label: isEnglish ? 'Employees' : 'Employees', icon: <Users size={22}/>, description: isEnglish ? 'Employee accounts and access' : 'Employee accounts and permissions', visible: role === 'admin' },
     { view: 'settings' as const, label: isEnglish ? 'System Settings' : 'System settings', icon: <Settings2 size={22}/>, description: isEnglish ? 'Configure your workspace' : 'Manage system settings', visible: role === 'manager' || role === 'admin' },
   ].filter(item => item.visible)
@@ -329,7 +331,7 @@ export default function App() {
       {error && <div className="error-banner"><CircleAlert size={17}/>{error}</div>}
       {loading ? <div className="loading-card">Loading system data...</div> : <>
         {view==='overview' && <><section className="metrics-grid"><Metric icon={<BriefcaseBusiness/>} label="Total applications" value={cases.length} note="All registered files" tone="blue"/><Metric icon={<Activity/>} label="In progress" value={openCases.length} note="Currently open cases" tone="violet"/><Metric icon={<CalendarClock/>} label="Overdue" value={overdue} note="Need follow-up" tone="orange"/><Metric icon={<CheckCircle2/>} label="Completed" value={cases.filter(c=>c.status==='completed').length} note="Successfully processed" tone="green"/></section><DashboardEmployees/></>}
-        {view==='pipedrive' ? <PipedriveWorkspace isEnglish={isEnglish}/> : view==='employees' ? <EmployeesPanel currentUserId={session.user.id}/> : view==='settings' ? <SettingsPanel canManageIcons={role==='admin'} iconOverrides={appIcons} onSaveAppIcon={saveAppIcon}/> : view==='documents' ? <DocumentsWorkspace cases={cases} userId={session.user.id} initialCustomer={globalCustomerTarget}/> : view==='travel-operations' ? <TravelOperationsWorkspace isEnglish={isEnglish} initialCustomer={globalCustomerTarget}/> : view==='overview' ? <section className="content-grid"><div className="panel"><div className="panel-head"><div><h2>Recent cases</h2><p>Latest created files</p></div><button className="text-btn" onClick={()=>setView('cases')}>View all <ArrowLeft size={15}/></button></div><CaseTable rows={cases.slice(0,6)}/></div><div className="panel stages-panel"><div className="panel-head"><div><h2>{isEnglish ? 'Cases distribution' : 'Application distribution'}</h2><p>{isEnglish ? 'Number of cases in each pipeline' : 'Number of applications in each pipeline'}</p></div><BriefcaseBusiness size={19}/></div>{pipelines.length ? pipelines.map((pipeline,i)=><div className="pipeline-summary-row" key={pipeline.id}><span className="pipeline-summary-dot" style={{background:pipelineColors[i % pipelineColors.length]}}/><span>{pipeline.name}</span><b>{cases.filter(c=>c.pipeline_id===pipeline.id).length}</b></div>) : <div className="pipeline-summary-note">Add a pipeline to see it here.</div>}</div></section> : <PipelineBoard pipelines={pipelines} rows={filteredCases} query={query} onQueryChange={setQuery} canManage={role==='manager'||role==='admin'} canCreate={role==='visa_creator'||role==='manager'||role==='admin'} canMove={role!=='visa_creator'} onCreate={createPipeline} onMove={moveCaseToPipeline} onDelete={deletePipeline} onOpen={setSelectedCase} onAddCase={()=>setShowNew(true)} onSetOutcome={setCaseOutcome}/>}
+        {view==='create-contact' ? <CreatePipedriveContact/> : view==='pipedrive' ? <PipedriveWorkspace isEnglish={isEnglish}/> : view==='employees' ? <EmployeesPanel currentUserId={session.user.id}/> : view==='settings' ? <SettingsPanel canManageIcons={role==='admin'} iconOverrides={appIcons} onSaveAppIcon={saveAppIcon}/> : view==='documents' ? <DocumentsWorkspace cases={cases} userId={session.user.id} initialCustomer={globalCustomerTarget}/> : view==='travel-operations' ? <TravelOperationsWorkspace isEnglish={isEnglish} initialCustomer={globalCustomerTarget}/> : view==='overview' ? <section className="content-grid"><div className="panel"><div className="panel-head"><div><h2>Recent cases</h2><p>Latest created files</p></div><button className="text-btn" onClick={()=>setView('cases')}>View all <ArrowLeft size={15}/></button></div><CaseTable rows={cases.slice(0,6)}/></div><div className="panel stages-panel"><div className="panel-head"><div><h2>{isEnglish ? 'Cases distribution' : 'Application distribution'}</h2><p>{isEnglish ? 'Number of cases in each pipeline' : 'Number of applications in each pipeline'}</p></div><BriefcaseBusiness size={19}/></div>{pipelines.length ? pipelines.map((pipeline,i)=><div className="pipeline-summary-row" key={pipeline.id}><span className="pipeline-summary-dot" style={{background:pipelineColors[i % pipelineColors.length]}}/><span>{pipeline.name}</span><b>{cases.filter(c=>c.pipeline_id===pipeline.id).length}</b></div>) : <div className="pipeline-summary-note">Add a pipeline to see it here.</div>}</div></section> : <PipelineBoard pipelines={pipelines} rows={filteredCases} query={query} onQueryChange={setQuery} canManage={role==='manager'||role==='admin'} canCreate={role==='visa_creator'||role==='manager'||role==='admin'} canMove={role!=='visa_creator'} onCreate={createPipeline} onMove={moveCaseToPipeline} onDelete={deletePipeline} onOpen={setSelectedCase} onAddCase={()=>setShowNew(true)} onSetOutcome={setCaseOutcome}/>}
       </>}
       <footer className="page-footer"><span>Blue Line Travel</span><span>Visa case tracking system · Initial release</span></footer></div>}
     </main>
