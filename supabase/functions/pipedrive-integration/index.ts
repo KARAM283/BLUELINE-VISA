@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
       const prefix = String(body.prefix || "").trim().toUpperCase();
       const phone = String(body.phone || "").trim();
       if (!allowedPrefixes.includes(prefix)) return reply(400, { error: "Choose TK, EGY, or DXB." });
-      if (!phone || phone.replace(/\\D/g, "").length < 5) return reply(400, { error: "Enter a valid phone number." });
+      if (!phone || phone.replace(/\D/g, "").length < 5) return reply(400, { error: "Enter a valid phone number." });
       const saved = await getSaved();
       if (!saved?.api_token || !saved.is_connected) return reply(400, { error: "Pipedrive is not connected. Contact your administrator." });
       const searchUrl = "https://api.pipedrive.com/v1/persons/search?term=" + encodeURIComponent(prefix) + "&fields=name&exact_match=false&limit=100&api_token=" + encodeURIComponent(saved.api_token);
