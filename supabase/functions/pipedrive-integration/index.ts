@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
   const { data: roles, error: roleError } = await userClient.from("user_roles").select("role").eq("user_id", user.id);
   if (roleError) return reply(403, { error: "تعذر التحقق من صلاحيات الحساب." });
   const isAdmin = (roles || []).some((r: { role: string }) => r.role === "admin");
-  const isCreateAction = action === "createPerson" || action === "createOrganization";
+  const isCreateAction = action === "createPerson" || action === "createOrganization" || action === "createShortContact";
   if (!isAdmin && !isCreateAction) return reply(403, { error: "إدارة اتصال Pipedrive متاحة لمدير النظام فقط." });
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -90,6 +90,47 @@ Deno.serve(async (req: Request) => {
     if (action === "config") {
       const saved = await getSaved();
       return reply(200, { configured: !!saved?.api_token, connected: !!saved?.is_connected, companyName: saved?.company_name || "", companyDomain: saved?.company_domain || "", updatedAt: saved?.updated_at || null, lastSyncedAt: saved?.last_synced_at || null, peopleCount: saved?.synced_people_count || 0, organizationCount: saved?.synced_organization_count || 0 });
+    }
+    if (action === "createShortContact") {
+      const allowedPrefixes = ["TK", "EGY", "DXB"];
+      const prefix = String(body.prefix || "").trim().toUpperCase();
+      const phone = String(body.phone || "").trim();
+      if (!allowedPrefixes.includes(prefix)) return reply(400, { error: "Choose TK, EGY, or DXB." });
+      if (!phone || phone.replace(/\\D/g, "").length < 5) return reply(400, { error: "Enter a valid phone number." });
+      const saved = await getSaved();
+      if (!saved?.api_token || !saved.is_connected) return reply(400, { error: "Pipedrive is not connected. Contact your administrator." });
+      const searchUrl = "https://api.pipedrive.com/v1/persons/search?term=" + encodeURIComponent(prefix) + "&fields=name&exact_match=false&limit=100&api_token=" + encodeURIComponent(saved.api_token);
+      const searchResponse = await fetch(searchUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+      const searchPayload = await searchResponse.json().catch(() => ({}));
+      if (!searchResponse.ok || searchPayload?.success !== true) throw new Error(searchPayload?.error || searchPayload?.error_info || "Could not check existing contact names in Pipedrive.");
+      const found = Array.isArray(searchPayload?.data?.items) ? searchPayload.data.items : [];
+      const existingNames = new Set(found.map((entry: any) => String(entry?.item?.name || entry?.name || "").trim().toUpperCase()));
+      let contactName = prefix;
+      if (existingNames.has(prefix)) {
+        let suffix = 1;
+        while (existingNames.has(prefix + suffix)) suffix++;
+        contactName = prefix + suffix;
+      }
+      const createResponse = await fetch("https://api.pipedrive.com/v1/persons?api_token=" + encodeURIComponent(saved.api_token), {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ name: contactName, phone: [{ value: phone, primary: true, label: "work" }] }),
+        signal: AbortSignal.timeout(20000)
+      });
+      const createPayload = await createResponse.json().catch(() => ({}));
+      if (!createResponse.ok || createPayload?.success !== true || !createPayload?.data?.id) {
+        throw new Error(createPayload?.error || createPayload?.error_info || "Could not create the contact in Pipedrive.");
+      }
+      const remote = createPayload.data;
+      const syncedAt = new Date().toISOString();
+      const { error: cacheError } = await admin.from("pipedrive_people").upsert({
+        external_id: String(remote.id), name: String(remote.name || contactName),
+        first_name: remote.first_name || null, last_name: remote.last_name || null,
+        phone, email: null, organization_external_id: null, organization_name: null,
+        raw_data: remote, synced_at: syncedAt
+      }, { onConflict: "external_id" });
+      if (cacheError) console.warn("Pipedrive contact created but local directory cache failed:", cacheError.message);
+      return reply(200, { success: true, contactName: String(remote.name || contactName), externalId: String(remote.id), phone });
     }
     if (action === "test" || action === "save") {
       const supplied = String(body.apiToken || "").trim();
